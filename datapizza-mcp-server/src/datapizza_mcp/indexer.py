@@ -3,18 +3,16 @@
 import asyncio
 import logging
 import re
+import uuid
 from pathlib import Path
 from typing import Dict, List, Optional, Any
 import aiohttp
 import requests
-# Aggiornati import basati sulla struttura reale dei moduli datapizza-ai
+
 from datapizza.embedders.embedders import ChunkEmbedder
 from datapizza.embedders.openai.openai import OpenAIEmbedder
 from datapizza.pipeline.pipeline import IngestionPipeline
 from datapizza.core.vectorstore.vectorstore import VectorConfig
-
-# NodeSplitter - usiamo il nostro fallback che funziona
-from typing import Dict, Any, List
 
 class NodeSplitter:
     def __init__(self, max_char: int = 1024):
@@ -45,7 +43,7 @@ class NodeSplitter:
 
             chunk = text[start:end].strip()
             if len(chunk) >= min_char:
-                chunks.append(Chunk(content=chunk))
+                chunks.append(Chunk(id=str(uuid.uuid4()), text=chunk))
 
             # Calcola nuovo start evitando loop infiniti
             new_start = end - overlap if overlap > 0 and end > overlap else end
@@ -62,10 +60,9 @@ class NodeSplitter:
 
         return chunks
 
-# Qdrant vectorstore dal pacchetto separato installato
+# Qdrant vectorstore dal pacchetto datapizza
 try:
-    # Proviamo il pacchetto datapizza-ai-vectorstores-qdrant
-    from datapizza_ai_vectorstores_qdrant import QdrantVectorstore
+    from datapizza.vectorstores.qdrant import QdrantVectorstore
 except ImportError:
     try:
         # Fallback al qdrant-client diretto
@@ -74,38 +71,32 @@ except ImportError:
     except ImportError:
         QdrantVectorstore = None
 
-# Document, Node e Chunk - usiamo le classi reali di datapizza
+# Chunk - usiamo la classe reale di datapizza
 try:
-    from datapizza.core.models import Document, Node, Chunk
+    from datapizza.type import Chunk
 except ImportError:
     try:
-        from datapizza.type.type import Document, Node, Chunk
+        from datapizza.type.type import Chunk
     except ImportError:
-        try:
-            # Prova import alternative per Chunk
-            from datapizza.type import Chunk, Document, Node
-        except ImportError:
-            try:
-                # Prova ancora un'altra posizione
-                from datapizza.core import Chunk, Document, Node
-            except ImportError:
-                # Fallback: definiamo classi base semplici
-                from typing import Dict, Any
+        # Fallback: definiamo classe Chunk semplice
+        class Chunk:
+            def __init__(self, text: str, id: str = None, metadata: Dict[str, Any] = None, embeddings: List = None):
+                self.id = id or str(uuid.uuid4())
+                self.text = text
+                self.metadata = metadata or {}
+                self.embeddings = embeddings or []
 
-                class Document:
-                    def __init__(self, content: str, metadata: Dict[str, Any] = None):
-                        self.content = content
-                        self.metadata = metadata or {}
+# Document e Node - classi locali per il processing
 
-                class Node:
-                    def __init__(self, content: str, metadata: Dict[str, Any] = None):
-                        self.content = content
-                        self.metadata = metadata or {}
+class Document:
+    def __init__(self, content: str, metadata: Dict[str, Any] = None):
+        self.content = content
+        self.metadata = metadata or {}
 
-                class Chunk:
-                    def __init__(self, content: str, metadata: Dict[str, Any] = None):
-                        self.content = content
-                        self.metadata = metadata or {}
+class Node:
+    def __init__(self, content: str, metadata: Dict[str, Any] = None):
+        self.content = content
+        self.metadata = metadata or {}
 
 from .config import config
 
@@ -213,65 +204,6 @@ class GitHubDocumentationFetcher:
             logger.error(f"Error listing {directory_path}: {str(e)}")
             return []
 
-    async def fetch_examples(self) -> List[Document]:
-        """Fetch Python example files from the examples directory."""
-        documents = []
-
-        try:
-            contents = await self.list_directory_contents("examples")
-
-            for item in contents:
-                if item.get("type") == "file" and item.get("name", "").endswith(".py"):
-                    file_path = item["path"]
-                    content = await self.fetch_file_content(file_path)
-
-                    if content:
-                        # Extract category from directory structure
-                        category = "example"
-                        if "/" in file_path:
-                            category = file_path.split("/")[1] if len(file_path.split("/")) > 2 else "example"
-
-                        doc = Document(
-                            content=content,
-                            metadata={
-                                "source": "example",
-                                "filename": item["name"],
-                                "category": category,
-                                "file_path": file_path,
-                                "repo_url": self.repo_url,
-                                "language": "python",
-                            }
-                        )
-                        documents.append(doc)
-                        logger.info(f"Fetched example: {file_path}")
-
-                elif item.get("type") == "dir":
-                    # Recursively fetch from subdirectories
-                    subdir_contents = await self.list_directory_contents(item["path"])
-                    for subitem in subdir_contents:
-                        if subitem.get("type") == "file" and subitem.get("name", "").endswith(".py"):
-                            file_path = subitem["path"]
-                            content = await self.fetch_file_content(file_path)
-
-                            if content:
-                                doc = Document(
-                                    content=content,
-                                    metadata={
-                                        "source": "example",
-                                        "filename": subitem["name"],
-                                        "category": item["name"],
-                                        "file_path": file_path,
-                                        "repo_url": self.repo_url,
-                                        "language": "python",
-                                    }
-                                )
-                                documents.append(doc)
-                                logger.info(f"Fetched example: {file_path}")
-
-        except Exception as e:
-            logger.error(f"Error fetching examples: {str(e)}")
-
-        return documents
 
     async def fetch_readme(self) -> Optional[Document]:
         """Fetch the main README.md file."""
@@ -294,23 +226,14 @@ class GitHubDocumentationFetcher:
 
         return None
 
-    async def fetch_documentation(self) -> List[Document]:
-        """Fetch all documentation files."""
+    async def fetch_docs_recursively(self, directory_path: str) -> List[Document]:
+        """Recursively fetch all documentation files from a directory."""
         documents = []
 
-        # Fetch README
-        readme = await self.fetch_readme()
-        if readme:
-            documents.append(readme)
-
-        # Fetch examples
-        examples = await self.fetch_examples()
-        documents.extend(examples)
-
-        # Try to fetch docs directory if it exists
         try:
-            docs_contents = await self.list_directory_contents("docs")
-            for item in docs_contents:
+            contents = await self.list_directory_contents(directory_path)
+
+            for item in contents:
                 if item.get("type") == "file" and item.get("name", "").endswith((".md", ".rst", ".txt")):
                     file_path = item["path"]
                     content = await self.fetch_file_content(file_path)
@@ -329,6 +252,30 @@ class GitHubDocumentationFetcher:
                         )
                         documents.append(doc)
                         logger.info(f"Fetched doc: {file_path}")
+
+                elif item.get("type") == "dir":
+                    # Recursively fetch from subdirectories
+                    subdir_docs = await self.fetch_docs_recursively(item["path"])
+                    documents.extend(subdir_docs)
+
+        except Exception as e:
+            logger.warning(f"Error accessing directory {directory_path}: {str(e)}")
+
+        return documents
+
+    async def fetch_documentation(self) -> List[Document]:
+        """Fetch all documentation files."""
+        documents = []
+
+        # Fetch README
+        readme = await self.fetch_readme()
+        if readme:
+            documents.append(readme)
+
+        # Recursively fetch docs directory if it exists
+        try:
+            docs_documents = await self.fetch_docs_recursively("docs")
+            documents.extend(docs_documents)
         except Exception as e:
             logger.info(f"No docs directory found or error accessing it: {str(e)}")
 
@@ -369,12 +316,25 @@ class DocumentationIndexer:
             distance="Cosine"
         )
 
+        # Usa solo Qdrant Cloud
+        if not self.config.qdrant_url or not self.config.qdrant_api_key:
+            raise ValueError("QDRANT_URL e QDRANT_API_KEY devono essere configurati")
+
+        # Parse URL per estrarre host e porta se necessario
+        import urllib.parse
+        parsed_url = urllib.parse.urlparse(self.config.qdrant_url)
+
         self.vector_store = QdrantVectorstore(
-            collection_name=self.config.collection_name,
-            vector_config=vector_config,
-            path=self.config.vector_store_path,
-            url=self.config.qdrant_url,
+            host=parsed_url.hostname,
+            port=parsed_url.port or (443 if parsed_url.scheme == 'https' else 6333),
+            https=parsed_url.scheme == 'https',
             api_key=self.config.qdrant_api_key
+        )
+
+        # Crea la collection
+        self.vector_store.create_collection(
+            collection_name=self.config.collection_name,
+            vector_config=[vector_config]
         )
 
         # Create ingestion pipeline
@@ -401,10 +361,8 @@ class DocumentationIndexer:
             # Check if collection already exists and has documents
             if not force_reindex and self.vector_store:
                 try:
-                    collection_info = await self.vector_store.get_collection_info()
-                    if collection_info and collection_info.get("vectors_count", 0) > 0:
-                        logger.info(f"Collection '{self.config.collection_name}' already exists with documents. Use force_reindex=True to re-index.")
-                        return True
+                    # Skip collection check - QdrantVectorstore doesn't have get_collection_info
+                    logger.info(f"Proceeding with indexing for collection '{self.config.collection_name}'")
                 except Exception:
                     # Collection doesn't exist, continue with indexing
                     pass
@@ -460,11 +418,11 @@ class DocumentationIndexer:
                         import traceback
                         logger.error(traceback.format_exc())
                         # Fallback: use document as-is
-                        all_nodes.append(Chunk(content=document.content, metadata=document.metadata))
+                        all_nodes.append(Chunk(text=document.content, metadata=document.metadata))
                 else:
                     # Use document as-is
                     logger.info("No splitter available, using document as-is")
-                    all_nodes.append(Chunk(content=document.content, metadata=document.metadata))
+                    all_nodes.append(Chunk(text=document.content, metadata=document.metadata))
 
             logger.info(f"Created {len(all_nodes)} chunks")
 
@@ -478,16 +436,15 @@ class DocumentationIndexer:
                     try:
                         # Generate embedding
                         logger.debug(f"Generating embedding for chunk {i+1}")
-                        embedding = await self.embedder.embed(node)
-                        logger.debug(f"Generated embedding with {len(embedding)} dimensions")
+                        embedded_nodes = self.embedder.embed([node])
+                        embedding = embedded_nodes[0].embeddings[0] if embedded_nodes[0].embeddings else None
+                        if embedding is None:
+                            raise ValueError(f"No embedding generated for chunk {i+1}")
+                        logger.debug(f"Generated embedding with {len(embedding.vector)} dimensions")
 
                         # Store in vector database
                         logger.debug(f"Storing chunk {i+1} in vector database")
-                        await self.vector_store.add_vectors(
-                            vectors=[embedding],
-                            payloads=[node.metadata],
-                            ids=[f"doc_{i}"]
-                        )
+                        self.vector_store.add(node, collection_name=self.config.collection_name)
                         logger.debug(f"Successfully stored chunk {i+1}")
 
                     except Exception as e:
@@ -505,14 +462,15 @@ class DocumentationIndexer:
             logger.error(f"Error during indexing: {str(e)}")
             return False
 
-    async def get_collection_info(self) -> Dict[str, Any]:
+    def get_collection_info(self) -> Dict[str, Any]:
         """Get information about the indexed collection."""
         if not self.vector_store:
             self._setup_components()
 
         try:
             if self.vector_store:
-                info = await self.vector_store.get_collection_info()
+                # QdrantVectorstore doesn't have get_collection_info method
+                info = {"status": "active", "collection_name": self.config.collection_name}
                 return info or {}
         except Exception as e:
             logger.error(f"Error getting collection info: {str(e)}")
@@ -547,7 +505,7 @@ async def main() -> None:
         logger.info("Documentation indexing completed successfully")
 
         # Print collection info
-        collection_info = await indexer.get_collection_info()
+        collection_info = indexer.get_collection_info()
         if collection_info:
             logger.info(f"Collection info: {collection_info}")
     else:

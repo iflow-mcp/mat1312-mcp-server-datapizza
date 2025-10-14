@@ -6,10 +6,9 @@ from typing import List, Dict, Any, Optional, Tuple
 from datapizza.embedders.openai.openai import OpenAIEmbedder
 from datapizza.core.vectorstore.vectorstore import VectorConfig
 
-# Qdrant vectorstore dal pacchetto separato installato
+# Qdrant vectorstore dal pacchetto datapizza (stesso dell'indexer)
 try:
-    # Proviamo il pacchetto datapizza-ai-vectorstores-qdrant
-    from datapizza_ai_vectorstores_qdrant import QdrantVectorstore
+    from datapizza.vectorstores.qdrant import QdrantVectorstore
 except ImportError:
     try:
         # Fallback al qdrant-client diretto
@@ -68,11 +67,18 @@ class DocumentationRetriever:
                 distance="Cosine"
             )
 
+            # Usa solo Qdrant Cloud
+            if not self.config.qdrant_url or not self.config.qdrant_api_key:
+                raise ValueError("QDRANT_URL e QDRANT_API_KEY devono essere configurati")
+
+            # Parse URL per estrarre host e porta se necessario
+            import urllib.parse
+            parsed_url = urllib.parse.urlparse(self.config.qdrant_url)
+
             self.vector_store = QdrantVectorstore(
-                collection_name=self.config.collection_name,
-                vector_config=vector_config,
-                path=self.config.vector_store_path,
-                url=self.config.qdrant_url,
+                host=parsed_url.hostname,
+                port=parsed_url.port or (443 if parsed_url.scheme == 'https' else 6333),
+                https=parsed_url.scheme == 'https',
                 api_key=self.config.qdrant_api_key
             )
 
@@ -89,8 +95,14 @@ class DocumentationRetriever:
             raise RuntimeError("Embedder not initialized")
 
         try:
-            embedding = await self.embedder.embed(query)
-            return embedding
+            # Usa il client OpenAI diretto per generare embedding
+            from openai import OpenAI
+            openai_client = OpenAI(api_key=self.config.openai_api_key)
+            response = openai_client.embeddings.create(
+                input=query,
+                model=self.config.embedding_model
+            )
+            return response.data[0].embedding
         except Exception as e:
             logger.error(f"Error generating query embedding: {str(e)}")
             raise
@@ -105,10 +117,23 @@ class DocumentationRetriever:
             raise RuntimeError("Vector store not initialized")
 
         try:
-            results = await self.vector_store.query(
-                query_embedding=query_embedding,
-                top_k=k
+            # Usa il client Qdrant diretto per search
+            search_results = self.vector_store.client.search(
+                collection_name=self.config.collection_name,
+                query_vector=query_embedding,
+                limit=k
             )
+
+            # Converte i risultati in formato atteso
+            results = []
+            for result in search_results:
+                # Crea Node dal payload
+                node = Node(
+                    content=result.payload.get('text', ''),
+                    metadata=result.payload
+                )
+                results.append((node, result.score))
+
             return results
         except Exception as e:
             logger.error(f"Error searching vector store: {str(e)}")
@@ -262,8 +287,23 @@ class DocumentationRetriever:
 
             # Check if collection exists and has documents
             try:
-                collection_info = await self.vector_store.get_collection_info()
-                if not collection_info or collection_info.get("vectors_count", 0) == 0:
+                collections_response = self.vector_store.get_collections()
+                # Handle CollectionsResponse object
+                if hasattr(collections_response, 'collections'):
+                    collections = collections_response.collections
+                else:
+                    collections = collections_response
+
+                collection_names = []
+                for col in collections:
+                    if hasattr(col, 'name'):
+                        collection_names.append(col.name)
+                    elif isinstance(col, str):
+                        collection_names.append(col)
+                    elif isinstance(col, dict) and 'name' in col:
+                        collection_names.append(col['name'])
+
+                if self.config.collection_name not in collection_names:
                     return (
                         "⚠️ La documentazione non è ancora stata indicizzata.\n\n"
                         "Per indicizzare la documentazione, esegui:\n"
@@ -349,8 +389,25 @@ class DocumentationRetriever:
             if not self.vector_store:
                 return {"error": "Vector store not initialized"}
 
-            collection_info = await self.vector_store.get_collection_info()
-            return collection_info or {"error": "Could not retrieve collection info"}
+            collections_response = self.vector_store.get_collections()
+            # Handle CollectionsResponse object
+            if hasattr(collections_response, 'collections'):
+                collections = collections_response.collections
+            else:
+                collections = collections_response
+
+            for col in collections:
+                collection_name = None
+                if hasattr(col, 'name'):
+                    collection_name = col.name
+                elif isinstance(col, str):
+                    collection_name = col
+                elif isinstance(col, dict) and 'name' in col:
+                    collection_name = col['name']
+
+                if collection_name == self.config.collection_name:
+                    return {"collection_name": collection_name, "status": "found"}
+            return {"error": "Collection not found"}
 
         except Exception as e:
             logger.error(f"Error getting collection stats: {str(e)}")

@@ -573,20 +573,15 @@ async def initialize_server() -> None:
         raise
 
 
-async def main() -> None:
+def main() -> None:
     """Main function to run the MCP server."""
     try:
         # Initialize server components
-        await initialize_server()
+        asyncio.run(initialize_server())
 
         # Run the server
         logger.info("Starting MCP server...")
-        async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
-            await app.run(
-                read_stream,
-                write_stream,
-                app.create_initialization_options()
-            )
+        app.run()
 
     except KeyboardInterrupt:
         logger.info("Server stopped by user")
@@ -596,4 +591,4 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
