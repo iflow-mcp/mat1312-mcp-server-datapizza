@@ -6,31 +6,9 @@ from typing import List, Dict, Any, Optional, Tuple
 from datapizza.embedders.openai.openai import OpenAIEmbedder
 from datapizza.core.vectorstore.vectorstore import VectorConfig
 
-# Qdrant vectorstore dal pacchetto datapizza (stesso dell'indexer)
-try:
-    from datapizza.vectorstores.qdrant import QdrantVectorstore
-except ImportError:
-    try:
-        # Fallback al qdrant-client diretto
-        from qdrant_client import QdrantClient
-        QdrantVectorstore = QdrantClient
-    except ImportError:
-        QdrantVectorstore = None
-
-# Node - proviamo le posizioni più probabili
-try:
-    from datapizza.core.models import Node
-except ImportError:
-    try:
-        from datapizza.type.type import Node
-    except ImportError:
-        # Fallback: definiamo classe base semplice
-        from typing import Dict, Any
-
-        class Node:
-            def __init__(self, content: str, metadata: Dict[str, Any] = None):
-                self.content = content
-                self.metadata = metadata or {}
+# Import delle classi datapizza
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+from datapizza.type.type import Node
 
 from .config import config
 

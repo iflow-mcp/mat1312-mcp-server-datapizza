@@ -60,31 +60,9 @@ class NodeSplitter:
 
         return chunks
 
-# Qdrant vectorstore dal pacchetto datapizza
-try:
-    from datapizza.vectorstores.qdrant import QdrantVectorstore
-except ImportError:
-    try:
-        # Fallback al qdrant-client diretto
-        from qdrant_client import QdrantClient
-        QdrantVectorstore = QdrantClient
-    except ImportError:
-        QdrantVectorstore = None
-
-# Chunk - usiamo la classe reale di datapizza
-try:
-    from datapizza.type import Chunk
-except ImportError:
-    try:
-        from datapizza.type.type import Chunk
-    except ImportError:
-        # Fallback: definiamo classe Chunk semplice
-        class Chunk:
-            def __init__(self, text: str, id: str = None, metadata: Dict[str, Any] = None, embeddings: List = None):
-                self.id = id or str(uuid.uuid4())
-                self.text = text
-                self.metadata = metadata or {}
-                self.embeddings = embeddings or []
+# Import delle classi datapizza
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+from datapizza.type import Chunk
 
 # Document e Node - classi locali per il processing
 
@@ -352,8 +330,7 @@ class DocumentationIndexer:
         try:
             logger.info("Starting documentation indexing...")
 
-            # Ensure directories exist
-            self.config.ensure_directories()
+            # Skipping directory creation since we use Qdrant Cloud
 
             # Set up components
             self._setup_components()
