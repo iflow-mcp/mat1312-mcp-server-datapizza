@@ -1,0 +1,5569 @@
+# Agent
+<!-- prettier-ignore -->
+::: datapizza.agents.agent.Agent
+
+# Anthropic
+
+
+```bash
+pip install datapizza-ai-clients-anthropic
+```
+<!-- prettier-ignore -->
+::: datapizza.clients.anthropic.AnthropicClient
+    options:
+        show_source: false
+
+
+## Usage example
+
+
+```python
+
+from datapizza.clients.anthropic import AnthropicClient
+
+client = AnthropicClient(
+    api_key="YOUR_API_KEY"
+    model="claude-3-5-sonnet-20240620",
+)
+resposne = client.invoke("hi")
+print(response.text)
+
+```
+
+## Show thinking
+
+```python
+import os
+
+from datapizza.clients.anthropic import AnthropicClient
+from dotenv import load_dotenv
+
+load_dotenv()
+
+client = AnthropicClient(
+    api_key=os.getenv("ANTHROPIC_API_KEY"),
+    model="claude-sonnet-4-0",
+)
+
+response = client.invoke("Hi", thinking =  {"type": "enabled", "budget_tokens": 1024})
+print(response)
+```
+
+
+# Google 
+
+
+```sh
+pip install datapizza-ai-clients-google
+```
+<!-- prettier-ignore -->
+::: datapizza.clients.google.GoogleClient
+    options:
+        show_source: false
+
+
+
+
+# Usage example
+```python
+import os
+
+from datapizza.clients.google import GoogleClient
+from dotenv import load_dotenv
+
+load_dotenv()
+
+client = GoogleClient(api_key=os.getenv("GOOGLE_API_KEY"))
+
+response = client.invoke("Hello!")
+print(response.text)
+```
+# Mistral
+
+
+```
+pip install datapizza-ai-clients-mistral
+```
+<!-- prettier-ignore -->
+::: datapizza.clients.mistral.MistralClient
+    options:
+        show_source: false
+
+
+# Usage Example
+
+```python
+from datapizza.clients.mistral import MistralClient
+
+client = MistralClient(
+    api_key=os.getenv("MISTRAL_API_KEY"),
+    model="mistral-small-latest",
+    system_prompt="You are a helpful assistant that responds short and concise.",
+)
+response = client.invoke("hi")
+print(response.text)
+```
+
+
+# Openai like
+
+
+```sh
+pip install datapizza-ai-clients-openai-like
+```
+<!-- prettier-ignore -->
+::: datapizza.clients.openai_like.OpenAILikeClient
+    options:
+        show_source: false
+
+## Key Differences from OpenAIClient
+
+The main difference between OpenAILikeClient and OpenAIClient is the API endpoint they use:
+
+- OpenAILikeClient uses the chat completions API
+- OpenAIClient uses the responses API
+
+This makes OpenAILikeClient compatible with services that implement the OpenAI-compatible completions API, such as local models served through Ollama or other providers that follow the OpenAI API specification but only support the completions endpoint.
+
+
+## Usage example
+
+```python
+from datapizza.clients.openai_like import OpenAILikeClient
+
+client = OpenAILikeClient(
+    api_key="OPENAI_API_KEY",
+    system_prompt="You are a helpful assistant.",
+)
+
+response = client.invoke("What is the capital of France?")
+print(response.content)
+```
+
+
+
+# Openai
+
+
+```sh
+pip install datapizza-ai-clients-openai
+```
+<!-- prettier-ignore -->
+::: datapizza.clients.openai.OpenAIClient
+    options:
+        show_source: false
+
+
+
+## Usage example
+
+```python
+
+from datapizza.clients.openai import OpenAIClient
+
+client = OpenAIClient(
+    api_key="YOUR_API_KEY"
+    model="gpt-4o-mini",
+)
+response = client.invoke("Hello!")
+print(response.text)
+```
+
+
+## Include thinking
+```python
+from datapizza.clients.openai import OpenAIClient
+
+client = OpenAIClient(
+    model= "gpt-5",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.invoke("Hi",reasoning={
+        "effort": "low",
+        "summary": "auto"
+    }
+)
+print(response)
+```
+
+<!-- prettier-ignore -->
+::: datapizza.core.cache.cache.Cache
+    options:
+        show_source: false
+        show_signature: true
+        members: true
+# Clients
+
+<!-- prettier-ignore -->
+::: datapizza.core.clients.client.Client
+    options:
+        show_source: false
+
+# Client Factory
+
+The ClientFactory provides a convenient way to create LLM clients for different providers without having to import and instantiate each client type individually.
+
+
+<!-- prettier-ignore -->
+::: datapizza.clients.factory.ClientFactory
+    options:
+        show_source: false
+
+
+
+## Example Usage
+
+```python
+from datapizza.clients.factory import ClientFactory, Provider
+
+# Create an OpenAI client
+openai_client = ClientFactory.create(
+    provider=Provider.OPENAI,
+    api_key="OPENAI_API_KEY",
+    model="gpt-4",
+    system_prompt="You are a helpful assistant.",
+    temperature=0.7
+)
+
+# Create a Google client using string provider
+google_client = ClientFactory.create(
+    provider="google",
+    api_key="GOOGLE_API_KEY",
+    model="gemini-pro",
+    system_prompt="You are a helpful assistant.",
+    temperature=0.5
+)
+
+# Create an Anthropic client with custom parameters
+anthropic_client = ClientFactory.create(
+    provider=Provider.ANTHROPIC,
+    api_key="ANTHROPIC_API_KEY",
+    model="claude-3-sonnet-20240229",
+    system_prompt="You are a helpful assistant.",
+    temperature=0.3,
+)
+
+# Use the client
+response = openai_client.invoke("What is the capital of France?")
+print(response.content)
+```
+
+## Supported Providers
+
+- `openai` - OpenAI GPT models
+- `google` - Google Gemini models  
+- `anthropic` - Anthropic Claude models
+- `mistral` - Mistral AI models
+# Response
+
+<!-- prettier-ignore -->
+::: datapizza.core.clients.ClientResponse
+    options:
+        show_source: false
+# ChunkEmbedder
+
+<!-- prettier-ignore -->
+::: datapizza.embedders.ChunkEmbedder
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.embedders import ChunkEmbedder
+from datapizza.core.clients import Client
+
+# Initialize with any compatible client
+client = Client(...)  # Your client instance
+embedder = ChunkEmbedder(
+    client=client,
+    model_name="text-embedding-ada-002",  # Optional model override
+    embedding_name="my_embeddings",       # Optional custom embedding name
+    batch_size=100                        # Optional batch size for processing
+)
+
+# Embed chunks - adds embeddings to chunk objects
+embedded_chunks = embedder.embed(chunks)
+```
+
+## Features
+
+- Specialized for embedding lists of Chunk objects
+- Batch processing with configurable batch size
+- Adds embeddings directly to Chunk objects
+- Preserves original chunk structure and metadata
+- Async embedding support with `a_embed()`
+- Memory efficient batch processing
+- Works with any compatible LLM client
+
+## Examples
+
+### Basic Chunk Embedding
+
+```python
+import os
+
+from datapizza.embedders import ChunkEmbedder
+from datapizza.embedders.openai import OpenAIEmbedder
+from datapizza.type import Chunk
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Create client and embedder
+client = OpenAIEmbedder(api_key=os.getenv("OPENAI_API_KEY"))
+embedder = ChunkEmbedder(
+    client=client,
+    model_name="text-embedding-ada-002",
+    batch_size=50
+)
+
+# Create sample chunks
+chunks = [
+    Chunk(id="1", text="First chunk of text", metadata={"source": "doc1"}),
+    Chunk(id="2", text="Second chunk of text", metadata={"source": "doc2"}),
+    Chunk(id="3", text="Third chunk of text", metadata={"source": "doc3"})
+]
+
+# Embed chunks (modifies chunks in-place)
+embedded_chunks = embedder.embed(chunks)
+
+# Check embeddings were added
+for i, chunk in enumerate(embedded_chunks):
+    print(f"Chunk {i+1}:")
+    print(f"  Text: {chunk.text[:50]}...")
+    print(f"  Embeddings: {len(chunk.embeddings)}")
+    if chunk.embeddings:
+        print(f"  Embedding name: {chunk.embeddings[0].name}")
+        print(f"  Vector size: {len(chunk.embeddings[0].vector)}")
+```
+
+# CohereEmbedder
+
+
+
+```python
+pip install datapizza-ai-embedders-cohere
+```
+
+<!-- prettier-ignore -->
+::: datapizza.embedders.cohere.CohereEmbedder
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.embedders.cohere import CohereEmbedder
+
+embedder = CohereEmbedder(
+    api_key="your-cohere-api-key",
+    base_url="https://api.cohere.ai/v1",
+    input_type="search_document"  # or "search_query"
+)
+
+# Embed a single text
+embedding = embedder.embed("Hello world", model_name="embed-english-v3.0")
+
+# Embed multiple texts
+embeddings = embedder.embed(
+    ["Hello world", "Another text"],
+    model_name="embed-english-v3.0"
+)
+```
+
+## Features
+
+- Supports Cohere's embedding models
+- Configurable input type for search documents or queries
+- Handles both single text and batch text embedding
+- Async embedding support with `a_embed()`
+- Custom endpoint support for compatible APIs
+- Uses Cohere's ClientV2 for optimal performance
+
+## Examples
+
+### Basic Text Embedding
+
+```python
+from datapizza.embedders.cohere import CohereEmbedder
+
+embedder = CohereEmbedder(
+    api_key="your-cohere-api-key",
+    base_url="https://api.cohere.ai/v1",
+    input_type="search_document"
+)
+
+# Single text embedding
+text = "This is a sample document for embedding."
+embedding = embedder.embed(text, model_name="embed-english-v3.0")
+
+print(f"Embedding dimensions: {len(embedding)}")
+print(f"First 5 values: {embedding[:5]}")
+```
+
+### Search Query Embedding
+
+```python
+from datapizza.embedders.cohere import CohereEmbedder
+
+# Configure for search queries
+embedder = CohereEmbedder(
+    api_key="your-cohere-api-key",
+    base_url="https://api.cohere.ai/v1",
+    input_type="search_query"
+)
+
+query = "What is machine learning?"
+embedding = embedder.embed(query, model_name="embed-english-v3.0")
+
+print(f"Query embedding size: {len(embedding)}")
+```
+
+### Batch Text Embedding
+
+```python
+from datapizza.embedders.cohere import CohereEmbedder
+
+embedder = CohereEmbedder(
+    api_key="your-cohere-api-key",
+    base_url="https://api.cohere.ai/v1"
+)
+
+texts = [
+    "First document to embed",
+    "Second document to embed",
+    "Third document to embed"
+]
+
+embeddings = embedder.embed(texts, model_name="embed-english-v3.0")
+
+for i, emb in enumerate(embeddings):
+    print(f"Document {i+1} embedding size: {len(emb)}")
+```
+
+### Async Embedding
+
+```python
+import asyncio
+from datapizza.embedders.cohere import CohereEmbedder
+
+async def embed_async():
+    embedder = CohereEmbedder(
+        api_key="your-cohere-api-key",
+        base_url="https://api.cohere.ai/v1"
+    )
+
+    text = "Async embedding example"
+    embedding = await embedder.a_embed(text, model_name="embed-english-v3.0")
+
+    return embedding
+
+# Run async function
+embedding = asyncio.run(embed_async())
+```# FastEmbedder
+
+
+```python
+pip install datapizza-ai-embedders-fastembedder
+```
+
+<!-- prettier-ignore -->
+::: datapizza.embedders.fastembedder.FastEmbedder
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.embedders.fastembedder import FastEmbedder
+
+embedder = FastEmbedder(
+    model_name="Qdrant/bm25",
+    embedding_name="bm25_embeddings",
+)
+
+# Embed text (returns sparse embeddings)
+embeddings = embedder.embed(["Hello world", "Another text"])
+print(embeddings)
+```
+
+## Features
+
+- Uses FastEmbed for efficient sparse text embeddings
+- Local model execution (no API calls required)
+- Configurable model caching directory
+- Custom embedding naming
+- Sparse embedding format for memory efficiency
+- Both sync and async embedding support# GoogleEmbedder
+
+```python
+pip install datapizza-ai-embedders-google
+```
+
+<!-- prettier-ignore -->
+::: datapizza.embedders.google.GoogleEmbedder
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.embedders.google import GoogleEmbedder
+
+embedder = GoogleEmbedder(
+    api_key="your-google-api-key"
+)
+
+# Embed a single text
+embedding = embedder.embed("Hello world", model_name="models/embedding-001")
+
+# Embed multiple texts
+embeddings = embedder.embed(
+    ["Hello world", "Another text"],
+    model_name="models/embedding-001"
+)
+```
+
+## Features
+
+- Supports Google's Gemini embedding models
+- Handles both single text and batch text embedding
+- Async embedding support with `a_embed()`
+- Automatic client initialization and management
+- Uses Google's Generative AI SDK
+
+## Examples
+
+### Basic Text Embedding
+
+```python
+from datapizza.embedders.google import GoogleEmbedder
+
+embedder = GoogleEmbedder(api_key="your-google-api-key")
+
+# Single text embedding
+text = "This is a sample document for embedding."
+embedding = embedder.embed(text, model_name="models/embedding-001")
+
+print(f"Embedding dimensions: {len(embedding)}")
+print(f"First 5 values: {embedding[:5]}")
+```
+
+### Async Embedding
+
+```python
+import asyncio
+from datapizza.embedders.google import GoogleEmbedder
+
+async def embed_async():
+    embedder = GoogleEmbedder(api_key="your-google-api-key")
+
+    text = "Async embedding example"
+    embedding = await embedder.a_embed(text, model_name="models/embedding-001")
+
+    return embedding
+
+# Run async function
+embedding = asyncio.run(embed_async())
+```# OpenAIEmbedder
+
+<!-- prettier-ignore -->
+::: datapizza.embedders.openai.OpenAIEmbedder
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.embedders.openai import OpenAIEmbedder
+
+embedder = OpenAIEmbedder(
+    api_key="your-openai-api-key",
+    base_url="https://api.openai.com/v1"  # Optional custom base URL
+)
+
+# Embed a single text
+embedding = embedder.embed("Hello world", model_name="text-embedding-ada-002")
+
+# Embed multiple texts
+embeddings = embedder.embed(
+    ["Hello world", "Another text"],
+    model_name="text-embedding-ada-002"
+)
+```
+
+## Features
+
+- Supports OpenAI's embedding models
+- Handles both single text and batch text embedding
+- Async embedding support with `a_embed()`
+- Custom base URL support for compatible APIs
+- Automatic client initialization and management
+
+## Examples
+
+### Basic Text Embedding
+
+```python
+from datapizza.embedders.openai import OpenAIEmbedder
+
+embedder = OpenAIEmbedder(api_key="your-api-key")
+
+# Single text embedding
+text = "This is a sample document for embedding."
+embedding = embedder.embed(text, model_name="text-embedding-ada-002")
+
+print(f"Embedding dimensions: {len(embedding)}")
+print(f"First 5 values: {embedding[:5]}")
+```
+
+### Async Embedding
+
+```python
+import asyncio
+from datapizza.embedders.openai import OpenAIEmbedder
+
+async def embed_async():
+    embedder = OpenAIEmbedder(api_key="your-api-key")
+
+    text = "Async embedding example"
+    embedding = await embedder.a_embed(text, model_name="text-embedding-ada-002")
+
+    return embedding
+
+# Run async function
+embedding = asyncio.run(embed_async())
+```# API Reference
+
+Here you can find the API reference for `datapizza-ai`. Most of what you find here is work in progress! ⚠️
+
+Use the navigation on the left or search to find the classes you are interested in.
+
+
+<!-- prettier-ignore -->
+::: datapizza.memory.memory.Memory
+    options:
+        show_source: false
+
+
+# Captioners
+
+Captioners are pipeline components that generate captions and descriptions for media content such as images, figures, and tables. They use LLM clients to analyze visual content and produce descriptive text.
+
+### LLMCaptioner
+
+<!-- prettier-ignore -->
+::: datapizza.modules.captioners.LLMCaptioner
+    options:
+        show_source: false
+
+
+A captioner that uses language models to generate captions for media nodes (figures and tables) within document hierarchies.
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.modules.captioners import LLMCaptioner
+from datapizza.type import ROLE, Media, MediaNode, NodeType
+
+client = OpenAIClient(api_key="OPENAI_API_KEY", model="gpt-4o")
+captioner = LLMCaptioner(
+    client=client,
+    max_workers=3,
+    system_prompt_table="Describe this table in detail.",
+    system_prompt_figure="Describe this figure/image in detail."
+)
+
+document_node = MediaNode( node_type=NodeType.FIGURE, children=[], metadata={}, media=Media(source_type="path", source="gogole.png", extension="png", media_type="image"))
+captioned_document = captioner(document_node)
+print(captioned_document)
+```
+
+**Parameters:**
+
+- `client` (Client): The LLM client to use for caption generation
+- `max_workers` (int): Maximum number of concurrent workers for parallel processing (default: 3)
+- `system_prompt_table` (str, optional): System prompt for table captioning
+- `system_prompt_figure` (str, optional): System prompt for figure captioning
+
+**Features:**
+
+- Automatically finds all media nodes (figures and tables) in a document hierarchy
+- Generates captions using configurable system prompts
+- Supports concurrent processing for better performance
+- Creates new paragraph nodes containing the original content plus generated captions
+- Preserves original node metadata and structure
+- Supports both sync and async processing
+
+**Supported Node Types:**
+
+- `FIGURE`: Images and visual figures
+- `TABLE`: Tables and tabular data
+
+**Output Format:**
+
+The captioner creates new paragraph nodes with content in the format:
+```
+{original_content} <{node_type}> [{generated_caption}]
+```# Modules
+
+This section contains API reference documentation for all datapizza-ai modules. Modules are organized by functionality and include both core modules (included by default) and optional modules that require separate installation.
+
+## Core Modules (Included by Default)
+
+These modules are included with `datapizza-ai-core` and are available without additional installation:
+
+- [Parsers](Parsers/index.md) - Convert documents into structured Node representations
+- [Captioners](captioners.md) - Generate captions and descriptions for content
+- [Metatagger](metatagger.md) - Add metadata tags to content
+- [Prompt](./Prompt/ChatPromptTemplate.md) - Manage prompts and prompt templates
+- [Rewriters](rewriters.md) - Transform and rewrite content
+- [Splitters](Splitters/index.md) - Split content into smaller chunks
+- [Treebuilder](treebuilder.md) - Build hierarchical tree structures from content
+
+## Optional Modules (Separate Installation Required)
+
+These modules require separate installation via pip:
+
+- [Rerankers](./Rerankers/index.md) - Rerank and score content relevance
+
+Each module page includes installation instructions and usage examples.
+# Metatagger
+
+Metataggers are pipeline components that add metadata tags to content chunks using language models. They analyze text content and generate relevant keywords, tags, or other metadata to enhance content discoverability and organization.
+
+<!-- prettier-ignore -->
+::: datapizza.modules.metatagger.KeywordMetatagger
+    options:
+        show_source: false
+
+
+
+A metatagger that uses language models to generate keywords and metadata for text chunks.
+
+```python
+from datapizza.modules.metatagger import KeywordMetatagger
+from datapizza.clients.openai import OpenAIClient
+
+client = OpenAIClient(api_key="your-api-key")
+metatagger = KeywordMetatagger(
+    client=client,
+    max_workers=3,
+    system_prompt="Generate relevant keywords for the given text.",
+    user_prompt="Extract 5-10 keywords from this text:",
+    keyword_name="keywords"
+)
+
+# Process chunks
+tagged_chunks = metatagger.tag(chunks)
+```
+
+**Features:**
+
+- Processes chunks in parallel for better performance
+- Configurable prompts for different keyword extraction strategies
+- Adds generated keywords to chunk metadata
+- Supports custom metadata field naming
+- Handles both individual chunks and lists of chunks
+- Uses memory-based conversation for consistent prompting
+
+**Input/Output:**
+
+- Input: `Chunk` objects or lists of `Chunk` objects
+- Output: Same `Chunk` objects with additional metadata containing generated keywords
+
+## Usage Examples
+
+### Basic Keyword Extraction
+```python
+import uuid
+
+from datapizza.clients.openai import OpenAIClient
+from datapizza.modules.metatagger import KeywordMetatagger
+from datapizza.type import Chunk
+
+# Initialize client and metatagger
+client = OpenAIClient(api_key="OPENAI_API_KEY", model="gpt-4o")
+metatagger = KeywordMetatagger(
+    client=client,
+    system_prompt="You are a keyword extraction expert. Generate relevant, concise keywords.",
+    user_prompt="Extract 5-8 important keywords from this text:",
+    keyword_name="keywords"
+)
+
+# Process chunks
+chunks = [
+    Chunk(id=str(uuid.uuid4()), text="Machine learning algorithms are transforming healthcare diagnostics."),
+    Chunk(id=str(uuid.uuid4()), text="Climate change impacts ocean temperatures and marine ecosystems.")
+]
+
+tagged_chunks = metatagger.tag(chunks)
+
+# Access generated keywords
+for chunk in tagged_chunks:
+    print(f"Content: {chunk.text}")
+    print(f"Keywords: {chunk.metadata.get('keywords', [])}")
+```
+# AzureParser
+
+A document parser that uses Azure AI Document Intelligence to extract structured content from PDFs and other documents.
+
+## Installation
+
+```bash
+pip install datapizza-ai-parsers-azure
+```
+
+<!-- prettier-ignore -->
+::: datapizza.modules.parsers.azure.AzureParser
+    options:
+        show_source: false
+
+
+
+
+## Usage
+
+```python
+from datapizza.modules.parsers.azure import AzureParser
+
+parser = AzureParser(
+    api_key="your-azure-key",
+    endpoint="https://your-endpoint.cognitiveservices.azure.com/",
+    result_type="text"
+)
+
+document_node = parser.parse("document.pdf")
+```
+
+## Parameters
+
+- `api_key` (str): Azure AI Document Intelligence API key
+- `endpoint` (str): Azure service endpoint URL
+- `result_type` (str): Output format - "text" or "markdown" (default: "text")
+
+## Features
+
+- Creates hierarchical document structure: document → sections → paragraphs/tables/figures
+- Extracts bounding regions and spatial layout information
+- Handles tables, figures, and complex document layouts
+- Preserves metadata including page numbers and coordinates
+- Supports both sync and async processing
+- Converts media elements to base64 images with coordinates
+
+## Node Types Created
+
+- `DOCUMENT`: Root document container
+- `SECTION`: Document sections
+- `PARAGRAPH`: Text paragraphs with content
+- `TABLE`: Tables with markdown representation
+- `FIGURE`: Images and figures with media data
+
+## Examples
+
+### Basic Document Processing
+
+```python
+from datapizza.modules.parsers.azure import AzureParser
+import os
+
+parser = AzureParser(
+    api_key=os.getenv("AZURE_DOC_INTELLIGENCE_KEY"),
+    endpoint=os.getenv("AZURE_DOC_INTELLIGENCE_ENDPOINT"),
+    result_type="markdown"
+)
+
+# Parse document
+document = parser.parse("complex_document.pdf")
+
+# Access hierarchical structure
+for section in document.children:
+    for paragraph in section.children:
+        print(f"Content: {paragraph.content}")
+        print(f"Bounding regions: {paragraph.metadata.get('boundingRegions', [])}")
+```
+
+### Async Processing
+
+```python
+async def process_document():
+    document = await parser.a_run("document.pdf")
+    return document
+
+# Usage in async context
+document = await process_document()
+```
+
+# DoclingParser
+
+A document parser that uses Docling to convert PDF files into structured hierarchical Node representations with preserved layout information and media extraction.
+
+## Installation
+
+```bash
+pip install datapizza-ai-parsers-docling
+```
+
+<!-- 
+::: datapizza.modules.parsers.docling.DoclingParser
+    options:
+        show_source: false
+
+
+ -->
+
+
+
+## Usage
+
+```python
+from datapizza.modules.parsers.docling import DoclingParser
+
+# Basic usage
+parser = DoclingParser()
+document_node = parser.parse("sample.pdf")
+
+print(document_node)
+```
+
+## Parameters
+
+- `json_output_dir` (str, optional): Directory to save intermediate Docling JSON results for debugging and inspection
+
+## Features
+
+- **PDF Processing**: Converts PDF files using Docling's DocumentConverter with OCR and table structure detection
+- **Hierarchical Structure**: Creates logical document hierarchy (document → sections → paragraphs/tables/figures)
+- **Media Extraction**: Extracts images and tables as base64-encoded media with bounding box coordinates
+- **Layout Preservation**: Maintains spatial layout information including page numbers and bounding regions
+- **Markdown Generation**: Converts tables to markdown format and handles list structures
+- **Metadata Rich**: Preserves full Docling metadata in `docling_raw` with convenience fields
+
+## Configuration
+
+The parser automatically configures Docling with:
+
+- Table structure detection enabled
+- Full page OCR with EasyOCR
+- PyPdfium backend for PDF processing
+
+## Examples
+
+### Basic Document Processing
+
+```python
+from datapizza.modules.parsers.docling import DoclingParser
+
+parser = DoclingParser()
+document = parser.parse("research_paper.pdf")
+
+# Access hierarchical structure
+for section in document.children:
+    print(f"Section: {section.metadata.get('docling_label', 'Unknown')}")
+    for child in section.children:
+        if child.node_type.name == "PARAGRAPH":
+            print(f"  Paragraph: {child.content[:100]}...")
+        elif child.node_type.name == "TABLE":
+            print(f"  Table with {len(child.children)} rows")
+        elif child.node_type.name == "FIGURE":
+            print(f"  Figure: {child.metadata.get('docling_label', 'Image')}")
+```
+# Parsers
+
+Parsers are pipeline components that convert documents into structured hierarchical Node representations. They extract text, layout information, and metadata from various document formats to create tree-like data structures for further processing.
+
+Each parser should return a [Node](../../Type/node.md) object, which is a hierarchical representation of the document content.
+
+If you write a custom parser that returns a different type of object (for example, the plain text of the document content), you must use a [TreeBuilder](../treebuilder.md) to convert it into a Node.
+
+## Available Parsers
+
+### Core Parsers (Included by Default)
+
+- [TextParser](text_parser.md) - Simple text parser for plain text content
+
+### Optional Parsers (Separate Installation Required)
+
+- [AzureParser](azure_parser.md) - Azure AI Document Intelligence parser for PDFs and documents
+- [DoclingParser](docling_parser.md) - Docling-based parser for PDFs with layout preservation and media extraction
+
+## Common Usage Patterns
+
+### Basic Text Processing
+```python
+from datapizza.modules.parsers.text_parser import parse_text
+
+# Process plain text
+document = parse_text("Your text content here")
+```
+
+### Document Processing Pipeline
+```python
+from datapizza.modules.parsers import TextParser
+from datapizza.modules.splitters import RecursiveSplitter
+
+# Create processing pipeline
+parser = TextParser()
+splitter = RecursiveSplitter(chunk_size=1000)
+
+# Process document
+document = parser.parse(text_content)
+chunks = splitter(document.content)
+```# TextParser
+
+
+<!-- prettier-ignore -->
+::: datapizza.modules.parsers.TextParser
+    options:
+        show_source: false
+
+## Usage
+
+```python
+from datapizza.modules.parsers.text_parser import TextParser, parse_text
+
+# Using the class
+parser = TextParser()
+document_node = parser.parse("Your text content here", metadata={"source": "example"})
+
+# Using the convenience function
+document_node = parse_text("Your text content here")
+```
+
+## Parameters
+
+The TextParser class takes no initialization parameters.
+
+The `parse` method accepts:
+- `text` (str): The text content to parse
+- `metadata` (dict, optional): Additional metadata to attach to the document
+
+## Features
+
+- Splits text into paragraphs based on double newlines
+- Breaks paragraphs into sentences using regex patterns
+- Creates three-level hierarchy: document → paragraphs → sentences
+- Preserves original text content in sentence nodes
+- Adds index metadata for paragraphs and sentences
+
+## Node Types Created
+
+- `DOCUMENT`: Root document container
+- `PARAGRAPH`: Text paragraphs
+- `SENTENCE`: Individual sentences with content
+
+## Examples
+
+### Basic Usage
+
+```python
+from datapizza.modules.parsers.text_parser import parse_text
+
+text_content = """
+This is the first paragraph.
+It contains multiple sentences.
+
+This is the second paragraph.
+It also has content.
+"""
+
+document = parse_text(text_content, metadata={"source": "user_input"})
+
+# Navigate structure
+for i, paragraph in enumerate(document.children):
+    print(f"Paragraph {i}:")
+    for j, sentence in enumerate(paragraph.children):
+        print(f"  Sentence {j}: {sentence.content}")
+```
+
+### Class-Based Usage
+
+```python
+from datapizza.modules.parsers.text_parser import TextParser
+
+parser = TextParser()
+
+# Parse with custom metadata
+document = parser.parse(
+    text="Sample text content here.",
+    metadata={
+        "source": "api_input",
+        "timestamp": "2024-01-01",
+        "language": "en"
+    }
+)
+
+# Access document metadata
+print(f"Source: {document.metadata['source']}")
+print(f"Number of paragraphs: {len(document.children)}")
+```
+
+### Pipeline Integration
+
+```python
+from datapizza.modules.parsers.text_parser import TextParser
+from datapizza.modules.splitters import RecursiveSplitter
+
+# Create processing pipeline
+parser = TextParser()
+splitter = RecursiveSplitter(chunk_size=500)
+
+def process_text_document(text):
+    # Parse into hierarchical structure
+    document = parser.parse(text)
+
+    # Convert back to flat text for splitting
+    full_text = document.content
+
+    # Split into chunks
+    chunks = splitter(full_text)
+
+    return document, chunks
+
+# Process document
+structured_doc, chunks = process_text_document(long_text)
+```
+
+## Best Practices
+
+1. **Use for Simple Text**: Best suited for plain text content without complex formatting
+2. **Preprocessing**: Clean text of unwanted characters before parsing if needed
+3. **Metadata**: Add relevant metadata during parsing for downstream processing
+4. **Pipeline Integration**: Combine with other modules for complete text processing workflows# ChatPromptTemplate
+
+The ChatPromptTemplate class provides utilities for managing prompts, prompt templates, and conversation memory for AI interactions. It helps structure and format prompts for various AI tasks and maintain conversation context.
+
+<!-- prettier-ignore -->
+::: datapizza.modules.prompt.ChatPromptTemplate
+    options:
+        show_source: false
+
+## Overview
+
+The ChatPromptTemplate module provides utilities for managing prompts and prompt templates in AI pipelines.
+
+```python
+from datapizza.modules.prompt import prompt
+```
+
+**Features:**
+
+- Prompt template management and formatting
+- Context-aware prompt construction
+- Integration with memory systems for conversation history
+- Structured prompt formatting for different AI tasks
+
+## Usage Examples
+
+### Basic Prompt Management
+```python
+import uuid
+
+from datapizza.modules.prompt import ChatPromptTemplate
+from datapizza.type import Chunk
+
+# Create structured prompts for different tasks
+system_prompt = ChatPromptTemplate(
+    user_prompt_template="You are helping with data analysis tasks, this is the user prompt: {{ user_prompt }}",
+    retrieval_prompt_template="Retrieved content:\n{% for chunk in chunks %}{{ chunk.text }}\n{% endfor %}"
+)
+
+print(system_prompt.format(user_prompt="Hello, how are you?", chunks=[Chunk(id=str(uuid.uuid4()), text="This is a chunk"), Chunk(id=str(uuid.uuid4()), text="This is another chunk")]))
+
+```
+# ImageRAGPrompt
+
+Specialized prompting utilities for Retrieval-Augmented Generation (RAG) with image content. The ImageRAGPrompt class provides multimodal content integration for vision-language models.
+
+<!-- prettier-ignore -->
+::: datapizza.modules.prompt.ImageRAGPrompt
+    options:
+        show_source: false
+
+
+## Overview
+
+```python
+from datapizza.modules.prompt.image_rag import ImageRAGPrompt
+
+# Initialize image RAG prompt handler
+image_rag = ImageRAGPrompt()
+```
+
+**Features:**
+
+- Image-aware RAG prompt construction
+- Multimodal content integration
+- Context preservation for image-text interactions
+- Optimized prompting for vision-language models
+
+## Usage Examples
+
+### Basic Image RAG Usage
+```python
+from datapizza.modules.prompt.image_rag import ImageRAGPrompt
+from datapizza.type import Media
+
+# Initialize image RAG prompt
+image_rag = ImageRAGPrompt()
+
+# Create multimodal RAG prompt
+media_content = Media(data=image_data, media_type="image/png")
+rag_prompt = image_rag.create_rag_prompt(
+    query="What does this chart show?",
+    retrieved_context=text_context,
+    images=[media_content],
+    instructions="Analyze both the text context and image content"
+)
+```
+# CohereReranker
+
+A reranker that uses Cohere's reranking API to score and reorder documents based on query relevance.
+
+## Installation
+
+```bash
+pip install datapizza-ai-rerankers-cohere
+```
+
+<!-- prettier-ignore -->
+::: datapizza.modules.rerankers.cohere.CohereReranker
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.modules.rerankers.cohere import CohereReranker
+
+reranker = CohereReranker(
+    api_key="your-cohere-api-key",
+    endpoint="https://api.cohere.ai/v1",
+    top_n=10,
+    threshold=0.5,
+    model="rerank-v3.5",
+)
+
+# Rerank chunks based on query
+query = "What are the benefits of machine learning?"
+reranked_chunks = reranker.rerank(query, chunks)
+```
+
+## Features
+
+- High-quality semantic reranking using Cohere's models
+- Configurable result count and score thresholds
+- Support for both sync and async processing
+- Automatic relevance scoring for retrieved content
+- Integration with Cohere's latest reranking models
+- Flexible endpoint configuration for different Cohere services
+
+## Examples
+
+### Basic Usage
+
+```python
+import uuid
+
+from datapizza.modules.rerankers.cohere import CohereReranker
+from datapizza.type import Chunk
+
+# Initialize reranker
+reranker = CohereReranker(
+    api_key="COHERE_API_KEY",
+    endpoint="https://api.cohere.ai/v1",
+    top_n=5,
+    threshold=0.6,
+    model="rerank-v3.5",
+)
+
+# Sample retrieved chunks
+chunks = [
+    Chunk(id=str(uuid.uuid4()), text="Machine learning enables computers to learn from data..."),
+    Chunk(id=str(uuid.uuid4()), text="Deep learning is a subset of machine learning..."),
+    Chunk(id=str(uuid.uuid4()), text="Neural networks consist of interconnected nodes..."),
+    Chunk(id=str(uuid.uuid4()), text="Supervised learning uses labeled training data..."),
+    Chunk(id=str(uuid.uuid4()), text="The weather forecast shows rain tomorrow...")
+]
+
+query = "What is deep learning and how does it work?"
+
+# Rerank based on relevance to query
+reranked_chunks = reranker.rerank(query, chunks)
+
+# Display results with scores
+for i, chunk in enumerate(reranked_chunks):
+    score = chunk.metadata.get('relevance_score', 'N/A')
+    print(f"Rank {i+1} (Score: {score}): {chunk.text[:80]}...")
+```
+# Rerankers
+
+Rerankers are pipeline components that reorder and score retrieved content based on relevance to a query. They improve retrieval quality by applying more sophisticated ranking algorithms after initial retrieval, helping surface the most relevant content for user queries.
+
+## Installation
+
+All rerankers require separate installation via pip and are not included by default with `datapizza-ai-core`.
+
+## Available Rerankers
+
+### Optional Rerankers (Separate Installation Required)
+
+- [CohereReranker](cohere_reranker.md) - Uses Cohere's reranking API for high-quality semantic reranking
+- [TogetherReranker](together_reranker.md) - Uses Together AI's API with various model options
+
+## Common Features
+
+- High-quality semantic reranking using specialized models
+- Configurable result count and score thresholds
+- Support for both sync and async processing
+- Automatic relevance scoring for retrieved content
+- Integration with various reranking model providers
+
+## Usage Patterns
+
+### Basic Reranking Pipeline
+```python
+from datapizza.modules.rerankers.cohere import CohereReranker
+
+reranker = CohereReranker(
+    api_key="your-cohere-key",
+    endpoint="https://api.cohere.ai/v1",
+    top_n=5,
+    threshold=0.6
+)
+
+query = "What is deep learning?"
+reranked_chunks = reranker(query, chunks)
+```
+
+### RAG Pipeline Integration
+```python
+from datapizza.modules.rerankers.together import TogetherReranker
+from datapizza.vectorstores import QdrantVectorStore
+
+# Initial broad retrieval
+vectorstore = QdrantVectorStore(collection_name="documents")
+initial_results = vectorstore.similarity_search(query, k=20)
+
+# Rerank for better relevance
+reranker = TogetherReranker(api_key="together-key", model="rerank-model")
+reranked_results = reranker(query, initial_results)
+```
+
+## Best Practices
+
+1. **Choose the Right Model**: Select reranker models based on your domain and language requirements
+2. **Tune Thresholds**: Experiment with relevance score thresholds to balance precision and recall
+3. **Initial Retrieval Size**: Retrieve more documents initially (k=20-50) before reranking to improve final quality
+4. **Performance Considerations**: Use async processing for high-throughput applications
+5. **Cost Management**: Monitor API usage, especially for high-volume applications
+6. **Evaluation**: Test different rerankers on your specific data to find the best performance# TogetherReranker
+
+A reranker that uses Together AI's API for document reranking with various model options.
+
+## Installation
+
+```bash
+pip install datapizza-ai-rerankers-together
+```
+<!-- prettier-ignore -->
+::: datapizza.modules.rerankers.together.TogetherReranker
+    options:
+        show_source: false
+
+
+
+## Usage
+
+```python
+from datapizza.modules.rerankers.together import TogetherReranker
+
+reranker = TogetherReranker(
+    api_key="your-together-api-key",
+    model="sentence-transformers/msmarco-bert-base-dot-v5",
+    top_n=15,
+    threshold=0.3
+)
+
+# Rerank documents
+query = "How to implement neural networks?"
+reranked_results = reranker.rerank(query, document_chunks)
+```
+
+## Features
+
+- Access to multiple reranking model options
+- Flexible model selection for different use cases
+- Score-based filtering with configurable thresholds
+- Support for various domain-specific models
+- Integration with Together AI's model ecosystem
+- Automatic model initialization and management
+
+## Available Models
+
+Common reranking models available through Together AI:
+
+- `sentence-transformers/msmarco-bert-base-dot-v5`
+- `sentence-transformers/all-MiniLM-L6-v2`
+- `sentence-transformers/all-mpnet-base-v2`
+- Custom fine-tuned models for specific domains
+
+## Examples
+
+### Basic Usage
+
+```python
+import uuid
+
+from datapizza.modules.rerankers.together import TogetherReranker
+from datapizza.type import Chunk
+
+# Initialize with specific model
+reranker = TogetherReranker(
+    api_key="TOGETHER_API_KEY",
+    model="Salesforce/Llama-Rank-V1",
+    top_n=10,
+    threshold=0.4
+)
+
+# Sample chunks
+chunks = [
+    Chunk(id=str(uuid.uuid4()), text="Neural networks are computational models inspired by biological brains..."),
+    Chunk(id=str(uuid.uuid4()), text="Deep learning uses multiple layers to learn complex patterns..."),
+    Chunk(id=str(uuid.uuid4()), text="Backpropagation is the algorithm used to train neural networks..."),
+    Chunk(id=str(uuid.uuid4()), text="The weather is sunny today with mild temperatures..."),
+    Chunk(id=str(uuid.uuid4()), text="Convolutional neural networks excel at image recognition tasks...")
+]
+
+query = "How do neural networks learn?"
+
+# Rerank based on relevance
+reranked_results = reranker.rerank(query, chunks)
+
+# Display results
+for i, chunk in enumerate(reranked_results):
+    score = chunk.metadata.get('relevance_score', 'N/A')
+    print(f"Rank {i+1} (Score: {score}): {chunk.text[:70]}...")
+```
+# Rewriters
+
+Rewriters are pipeline components that transform and rewrite text content using language models. They can modify content style, format, tone, or structure while preserving meaning and important information.
+
+<!-- prettier-ignore -->
+::: datapizza.modules.rewriters.ToolRewriter
+    options:
+        show_source: false
+
+
+
+
+A rewriter that uses language models to transform text content with specific instructions and tools.
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.modules.rewriters import ToolRewriter
+
+client = OpenAIClient(api_key="OPENAI_API_KEY", model="gpt-4o")
+
+# Create a simplification rewriter
+simplifier = ToolRewriter(
+    client=client,
+    system_prompt="You are an expert at simplifying complex text for general audiences.",
+)
+
+# Simplify technical content
+technical_text = """
+The algorithmic implementation utilizes a recursive binary search methodology
+to optimize computational complexity in logarithmic time scenarios.
+"""
+
+simplified_text = simplifier(technical_text)
+print(simplified_text)
+# Output: recursive binary search
+```
+
+**Features:**
+
+- Flexible content transformation with custom instructions
+- Support for various rewriting tasks (summarization, style changes, format conversion)
+- Integration with tool calling for enhanced capabilities
+- Preserves important information while transforming presentation
+- Supports both sync and async processing
+- Configurable prompting for different rewriting strategies
+# Splitters
+
+Splitters are pipeline components that divide large text content into smaller, manageable chunks. They help optimize content for processing, storage, and retrieval in AI applications by creating appropriately sized segments while preserving context and meaning.
+
+## Installation
+
+All splitters are included with `datapizza-ai-core` and require no additional installation.
+
+## Available Splitters
+
+### Core Splitters (Included by Default)
+
+- [RecursiveSplitter](recursive_splitter.md) - Recursively divides text using multiple splitting strategies
+- [TextSplitter](text_splitter.md) - Basic text splitter for general-purpose chunking
+- [NodeSplitter](node_splitter.md) - Splitter for Node objects preserving hierarchical structure
+- [PDFImageSplitter](pdf_image_splitter.md) - Specialized splitter for PDF content with images
+
+## Common Features
+
+- Multiple splitting strategies for different content types
+- Configurable chunk sizes and overlap
+- Context preservation through overlapping
+- Support for structured content (nodes, PDFs, etc.)
+- Metadata preservation during splitting
+- Spatial layout awareness for document content
+
+## Usage Patterns
+
+### Basic Text Splitting
+```python
+from datapizza.modules.splitters import RecursiveSplitter
+
+splitter = RecursiveSplitter(chunk_size=1000, chunk_overlap=200)
+chunks = splitter(long_text_content)
+```
+
+### Document Processing Pipeline
+```python
+from datapizza.modules.parsers import TextParser
+from datapizza.modules.splitters import NodeSplitter
+
+parser = TextParser()
+splitter = NodeSplitter(chunk_size=800, preserve_structure=True)
+
+document = parser.parse(text_content)
+structured_chunks = splitter(document)
+```
+
+### Choosing the Right Splitter
+
+- **RecursiveSplitter**: Best for general text content, articles, and most use cases
+- **TextSplitter**: Simple splitting for basic text without complex requirements
+- **NodeSplitter**: When working with structured Node objects from parsers
+- **PDFImageSplitter**: Specifically for PDF content with images and complex layouts
+- **BBoxMerger**: Utility for processing documents with spatial layout information# NodeSplitter
+
+<!-- prettier-ignore -->
+::: datapizza.modules.splitters.NodeSplitter
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.modules.splitters import NodeSplitter
+
+splitter = NodeSplitter(
+    max_char=800,
+)
+
+node_chunks = splitter.split(document_node)
+```
+
+## Features
+
+- Maintains Node object structure and hierarchy
+- Preserves metadata from original nodes
+- Respects node boundaries when possible
+- Supports both structure-preserving and flattened chunking
+- Handles nested node relationships intelligently
+
+## Examples
+
+### Basic Node Splitting
+
+```python
+from datapizza.modules.parsers import TextParser
+from datapizza.modules.splitters import NodeSplitter
+
+# Parse text into nodes
+parser = TextParser()
+document = parser.parse("""
+This is the first section of the document.
+It contains important information about the topic.
+
+This is the second section with more details.
+It provides additional context and examples.
+
+The final section concludes the document.
+It summarizes the key points discussed.
+""")
+
+splitter = NodeSplitter(
+    max_char=150,
+)
+
+chunks = splitter.split(document)
+
+# Examine the structured chunks
+for i, chunk in enumerate(chunks):
+    print(f"Chunk {i+1}:")
+    print(f"  Content length: {len(chunk.text)}")
+    print(f"  Content preview: {chunk.text[:80]}...")
+    print("---")
+```
+
+# PDFImageSplitter
+
+<!-- prettier-ignore -->
+::: datapizza.modules.splitters.PDFImageSplitter
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.modules.splitters import PDFImageSplitter
+
+splitter = PDFImageSplitter()
+
+pdf_chunks = splitter("pdf_path")
+```
+
+## Features
+
+- Specialized handling of PDF document structure
+- Preserves image data and visual elements
+- Maintains spatial layout information
+- Includes page-level metadata and coordinates
+- Handles complex document layouts with mixed content
+- Optimized for PDF content from document intelligence services
+
+## Examples
+
+### Basic PDF Content Splitting
+
+```python
+from datapizza.modules.splitters import PDFImageSplitter
+
+# Split while preserving images and layout
+pdf_splitter = PDFImageSplitter()
+
+pdf_chunks = pdf_splitter("pdf_path")
+
+# Examine chunks with visual content
+for i, chunk in enumerate(pdf_chunks):
+    print(f"Chunk {i+1}:")
+    print(f"  Content length: {len(chunk.content)}")
+    print(f"  Page: {chunk.metadata.get('page_number', 'unknown')}")
+
+    if hasattr(chunk, 'media') and chunk.media:
+        print(f"  Media elements: {len(chunk.media)}")
+        for media in chunk.media:
+            print(f"    Type: {media.media_type}")
+
+    if 'boundingRegions' in chunk.metadata:
+        print(f"  Bounding regions: {len(chunk.metadata['boundingRegions'])}")
+
+    print("---")
+```# RecursiveSplitter
+
+
+<!-- prettier-ignore -->
+::: datapizza.modules.splitters.RecursiveSplitter
+    options:
+        show_source: false
+
+
+
+
+## Usage
+
+```python
+from datapizza.modules.parsers import TextParser
+from datapizza.modules.splitters import RecursiveSplitter
+
+splitter = RecursiveSplitter(
+    max_char=10,
+    overlap=1,
+)
+
+# Parse text into nodes because RecursiveSplitter need Node
+parser = TextParser()
+document = parser.parse("""
+This is the first section of the document.
+It contains important information about the topic.
+
+This is the second section with more details.
+It provides additional context and examples.
+
+The final section concludes the document.
+It summarizes the key points discussed.
+""")
+
+chunks = splitter.split(document)
+print(chunks)
+```
+
+## Features
+
+- Uses multiple separator strategies in order of preference
+- Recursive approach ensures optimal chunk boundaries
+- Configurable chunk size and overlap for context preservation
+- Handles various content types with appropriate separator selection
+- Preserves content structure while maintaining size limits
+# TextSplitter
+
+
+<!-- prettier-ignore -->
+::: datapizza.modules.splitters.TextSplitter
+    options:
+        show_source: false
+
+## Usage
+
+```python
+from datapizza.modules.splitters import TextSplitter
+
+splitter = TextSplitter(
+    max_char=500,
+    overlap=50
+)
+
+chunks = splitter.split(text_content)
+```
+
+## Features
+
+- Simple, straightforward text splitting algorithm
+- Configurable chunk size and overlap
+- Lightweight implementation for basic splitting needs
+- Preserves character-level accuracy in chunk boundaries
+- Minimal overhead for high-performance applications
+
+## Examples
+
+### Basic Usage
+
+```python
+from datapizza.modules.splitters import TextSplitter
+
+splitter = TextSplitter(max_char=50, overlap=5)
+
+text = """
+This is a sample text that we want to split into smaller chunks.
+The TextSplitter will divide this content based on the specified
+chunk size and overlap parameters. This ensures that information
+is preserved while creating manageable pieces of content.
+"""
+
+chunks = splitter.split(text)
+
+for i, chunk in enumerate(chunks):
+    print(f"Chunk {i+1}: {len(chunk.text)} chars")
+    print(f"Content: {chunk.text}")
+    print("---")
+```
+# Treebuilder
+
+Treebuilders are pipeline components that construct hierarchical tree structures (Node objects) from various types of content. They convert flat or unstructured content into organized, nested representations that facilitate better processing and understanding.
+
+<!-- prettier-ignore -->
+::: datapizza.modules.treebuilder.LLMTreeBuilder
+    options:
+        show_source: false
+
+
+
+A treebuilder that uses language models to analyze content and create hierarchical structures based on semantic understanding.
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.modules.treebuilder import LLMTreeBuilder
+
+client = OpenAIClient(api_key="OPENAI_API_KEY", model="gpt-4o")
+treebuilder = LLMTreeBuilder(client=client)
+
+flat_content = "This is a flat piece of content. It should be converted into a hierarchical structure."
+
+structured_document = treebuilder.parse(flat_content)
+
+print(structured_document)
+```
+
+**Features:**
+
+- Semantic understanding of content organization
+- Configurable tree depth and structure rules
+- Support for various content types (articles, reports, manuals, etc.)
+- Preserves original content while adding hierarchical organization
+- Metadata extraction and tagging during structure creation
+- Supports both sync and async processing
+
+## Usage Examples
+
+### Basic Tree Structure Creation
+```python
+from datapizza.modules.treebuilder import LLMTreeBuilder
+from datapizza.clients.openai import OpenAIClient
+
+client = OpenAIClient(api_key="your-openai-key")
+
+# Create basic treebuilder
+treebuilder = LLMTreeBuilder(client=client)
+
+# Unstructured content
+flat_content = """
+Introduction to Machine Learning
+
+Machine learning is a subset of artificial intelligence that enables computers to learn and improve from experience without being explicitly programmed. There are three main types of machine learning: supervised learning, unsupervised learning, and reinforcement learning.
+
+Supervised Learning
+In supervised learning, algorithms learn from labeled training data. The goal is to predict outcomes for new data based on patterns learned from the training set. Common examples include classification and regression tasks.
+
+Classification algorithms predict discrete categories or classes. For example, email spam detection classifies emails as either spam or not spam.
+
+Regression algorithms predict continuous numerical values. For instance, predicting house prices based on features like location and size.
+
+Unsupervised Learning
+Unsupervised learning finds patterns in data without labeled examples. The algorithm identifies hidden structures in input data.
+
+Clustering groups similar data points together. Customer segmentation is a common application.
+
+Dimensionality reduction reduces the number of features while preserving important information.
+
+Reinforcement Learning
+This approach learns through interaction with an environment, receiving rewards or penalties for actions taken.
+"""
+
+# Build hierarchical structure
+structured_document = treebuilder.parse(flat_content)
+
+# Navigate the structure
+def print_structure(node, depth=0):
+    indent = "  " * depth
+    print(f"{indent}{node.node_type.value}: {node.content[:50]}...")
+    for child in node.children:
+        print_structure(child, depth + 1)
+
+print_structure(structured_document)
+```
+
+
+<!-- prettier-ignore -->
+::: datapizza.pipeline.dag_pipeline.DagPipeline
+    options:
+        show_source: false
+        show_signature: true
+
+
+<!-- prettier-ignore -->
+::: datapizza.pipeline.functional_pipeline.FunctionalPipeline
+    options:
+        show_source: false
+        show_signature: true
+
+
+<!-- prettier-ignore -->
+::: datapizza.pipeline.pipeline.IngestionPipeline
+    options:
+        show_source: false
+        show_signature: true
+# DuckDuckGo
+
+```bash
+pip install datapizza-ai-tools-duckduckgo
+```
+
+<!-- prettier-ignore -->
+::: datapizza.tools.duckduckgo.DuckDuckGoSearchTool
+    options:
+        show_source: false
+
+## Overview
+
+The DuckDuckGoSearchTool provides web search capabilities using the DuckDuckGo search engine. This tool enables AI models to search for real-time information from the web, making it particularly useful for grounding model responses with current data.
+
+## Features
+
+- **Web Search**: Search the web using DuckDuckGo's search engine
+- **Privacy-focused**: Uses DuckDuckGo which doesn't track users
+- **Simple Integration**: Easy to integrate with AI agents and pipelines
+- **Real-time Results**: Get current web search results
+
+## Usage Example
+
+```python
+from datapizza.tools.duckduckgo import DuckDuckGoSearchTool
+
+# Initialize the tool
+search_tool = DuckDuckGoSearchTool()
+
+# Perform a search
+results = search_tool.search("latest AI developments 2024")
+
+# Process results
+for result in results:
+    print(f"Title: {result.get('title', 'N/A')}")
+    print(f"URL: {result.get('href', 'N/A')}")
+    print(f"Body: {result.get('body', 'N/A')}")
+    print("---")
+```
+
+## Integration with Agents
+
+```python
+from datapizza.agents import Agent
+from datapizza.clients.openai import OpenAIClient
+from datapizza.tools.duckduckgo import DuckDuckGoSearchTool
+
+agent = Agent(
+    name="agent",
+    tools=[DuckDuckGoSearchTool()],
+    client=OpenAIClient(api_key="OPENAI_API_KEY", model="gpt-4.1"),
+)
+
+response = agent.run("What is datapizza? and who are the founders?", tool_choice="required_first")
+print(response)
+
+```
+
+# Blocks
+
+<!-- prettier-ignore -->
+::: datapizza.type.Block
+    options:
+        show_source: false
+
+
+<!-- prettier-ignore -->
+::: datapizza.type.TextBlock
+    options:
+        show_source: false
+
+
+<!-- prettier-ignore -->
+::: datapizza.type.MediaBlock
+    options:
+        show_source: false
+
+
+<!-- prettier-ignore -->
+::: datapizza.type.ThoughtBlock
+    options:
+        show_source: false
+
+
+<!-- prettier-ignore -->
+::: datapizza.type.FunctionCallBlock
+    options:
+        show_source: false
+
+<!-- prettier-ignore -->
+::: datapizza.type.FunctionCallResultBlock
+    options:
+        show_source: false
+
+
+<!-- prettier-ignore -->
+::: datapizza.type.StructuredBlock
+    options:
+        show_source: false
+
+
+# Chunk
+
+<!-- prettier-ignore -->
+::: datapizza.type.Chunk
+    options:
+        show_source: false
+
+## Overview
+
+The `Chunk` class represents a unit of text content that has been segmented from a larger document. It's a fundamental data structure in datapizza-ai used throughout the RAG pipeline for text processing, embedding, and retrieval operations.
+ **Serializable**: Can be easily stored and retrieved from databases
+<!-- prettier-ignore -->
+::: datapizza.type.Media
+    options:
+        show_source: false
+
+
+<!-- prettier-ignore -->
+::: datapizza.type.Node
+    options:
+        show_source: false
+
+
+
+<!-- prettier-ignore -->
+::: datapizza.type.MediaNode
+    options:
+        show_source: false
+
+
+
+<!-- prettier-ignore -->
+::: datapizza.tools.Tool
+    options:
+        show_source: false
+
+
+# QdrantVectorstore
+
+```python
+pip install datapizza-ai-vectorstores-qdrant
+```
+
+<!-- prettier-ignore -->
+::: datapizza.vectorstores.qdrant.QdrantVectorstore
+    options:
+        show_source: false
+
+
+## Usage
+
+```python
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+
+# Connect to Qdrant server
+vectorstore = QdrantVectorstore(
+    host="localhost",
+    port=6333,
+    api_key="your-api-key"  # Optional
+)
+
+# Or use in-memory/file storage
+vectorstore = QdrantVectorstore(
+    location=":memory:"  # Or path to file
+)
+```
+
+## Features
+
+- Connect to Qdrant server or use local storage
+- Support for both dense and sparse embeddings
+- Named vector configurations for multi-vector collections
+- Batch operations for efficient processing
+- Collection management (create, delete, list)
+- Chunk-based operations with metadata preservation
+- Async support for all operations
+- Point-level operations (add, update, remove, retrieve)
+
+## Examples
+
+### Basic Setup and Collection Creation
+
+```python
+from datapizza.core.vectorstore import Distance, VectorConfig
+from datapizza.type import EmbeddingFormat
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+
+vectorstore = QdrantVectorstore(location=":memory:")
+
+# Create collection with vector configuration
+vector_config = [
+    VectorConfig(
+        name="text_embeddings",
+        dimensions=3,
+        format=EmbeddingFormat.DENSE,
+        distance=Distance.COSINE
+    )
+]
+
+vectorstore.create_collection(
+    collection_name="documents",
+    vector_config=vector_config
+)
+
+# Add nodes and search
+
+import uuid
+from datapizza.type import Chunk, DenseEmbedding
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+
+# Create chunks with embeddings
+chunks = [
+    Chunk(
+        id=str(uuid.uuid4()),
+        text="First document content",
+        metadata={"source": "doc1.txt"},
+        embeddings=[DenseEmbedding(name="text_embeddings", vector=[0.1, 0.2, 0.3])]
+    ),
+    Chunk(
+        id=str(uuid.uuid4()),
+        text="Second document content",
+        metadata={"source": "doc2.txt"},
+        embeddings=[DenseEmbedding(name="text_embeddings", vector=[0.4, 0.5, 0.6])]
+    )
+]
+
+# Add chunks to collection
+vectorstore.add(chunks, collection_name="documents")
+
+# Search for similar chunks
+query_vector = [0.1, 0.2, 0.3]
+results = vectorstore.search(
+    collection_name="documents",
+    query_vector=query_vector,
+    k=5
+)
+
+for chunk in results:
+    print(f"Text: {chunk.text}")
+    print(f"Metadata: {chunk.metadata}")
+```
+
+# Agent
+
+The `Agent` class is the core component for creating autonomous AI agents in Datapizza AI. It handles task execution, tool management, memory, and planning.
+
+## Basic Usage
+
+```python
+from datapizza.agents import Agent
+from datapizza.clients.openai import OpenAIClient
+from datapizza.memory import Memory
+from datapizza.tools import Tool
+
+agent = Agent(
+    name="my_agent",
+    system_prompt="You are a helpful assistant",
+    client=OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4o-mini"),
+    # tools=[],
+    # max_steps=10,
+    # terminate_on_text=True,  # Terminate execution when the client return a plain text 
+    # memory=memory,
+    # stream=False,
+    # planning_interval=0
+)
+
+res = agent.run("Hi")
+print(res.text)
+```
+
+
+## Use Tools
+
+The above agent is quite basic, so let's make it more functional by adding [**tools**](../API%20Reference/Type/tool.md).
+
+```python
+from datapizza.agents import Agent
+from datapizza.clients.openai import OpenAIClient
+from datapizza.memory import Memory
+from datapizza.tools import Tool
+from datapizza.tools import tool
+
+
+@tool
+def get_weather(location: str, when: str) -> str:
+    """Retrieves weather information for a specified location and time."""
+    return "25 °C"
+
+agent = Agent(name= "weather_agent",tools=[get_weather], client=OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4o-mini"))
+response = agent.run("What's the weather tomorrow in Milan?")
+
+print(response.text)
+# Output:
+# Tomorrow in Milan, the temperature will be 25 °C.
+```
+
+
+### tool_choice
+
+You can set the parameter `tool_choice` at invoke time.
+
+The accepted values are :  `auto`, `required`, `none`, `required_first`,  `list["tool_name"]`
+
+
+```python
+res = master_agent.run(
+    task_input="what is the weather in milan?", tool_choice="required_first"
+)
+```
+
+- `auto` : the model will decide if use a tool or not.
+- `required_first` : force to use a tool only at the first step, then auto.
+- `required` : force to use a tool at every step.
+- `none` : force to not use any tool.
+
+
+
+## Core Methods
+
+
+### Sync run
+
+`run(task_input: str, tool_choice = "auto", **kwargs) -> str`
+Execute a task and return the final result.
+
+```python
+result = agent.run("What's the weather like today?")
+print(result.text)  # "The weather is sunny with 25°C"
+```
+
+### Stream invoke
+Stream the agent's execution process, yielding intermediate steps. (Do not stream the single answer)
+
+```python
+from datapizza.agents.agent import Agent, StepResult
+from datapizza.clients.openai import OpenAIClient
+from datapizza.memory import Memory
+from datapizza.tools import Tool
+from datapizza.tools import tool
+
+@tool
+def get_weather(location: str, when: str) -> str:
+    """Retrieves weather information for a specified location and time."""
+    return "25 °C"
+
+agent = Agent(name= "weather_agent",tools=[get_weather], client=OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4o-mini"))
+
+for step in agent.stream_invoke("What's the weather tomorrow in Milan?"):
+    print(f"Step {step.index} starting...")
+    print(step.text)
+```
+
+### Async run
+
+`a_run(task_input: str, **kwargs) -> str`
+Async version of run.
+
+```python
+import asyncio
+
+async def main():
+
+    agent = Agent(name= "agent", client=OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4o-mini"))
+    return await agent.a_run("Process this request")
+
+
+res = asyncio.run(main())
+print(res.text)
+```
+
+### Async stream invoke
+`a_stream_invoke(task_input: str, **kwargs) -> AsyncGenerator[str | StepResult, None]`
+Stream the agent's execution process, yielding intermediate steps. (Do not stream the single answer)
+
+```python
+from datapizza.agents.agent import Agent
+from datapizza.clients.openai import OpenAIClient
+import asyncio
+
+async def get_response():
+    client = OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4o-mini")
+    agent = Agent(name= "joke_agent",client=client)
+    async for step in agent.a_stream_invoke("tell me a joke"):
+        print(f"Step {step.index} starting...")
+        print(step.text)
+
+asyncio.run(get_response())
+```
+
+
+## Multi-Agent Communication
+
+An agent can call another ones using `can_call` method
+
+
+```python
+from datapizza.agents.agent import Agent
+from datapizza.clients.openai import OpenAIClient
+from datapizza.tools import tool
+
+client = OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4.1")
+
+@tool
+def get_weather(city: str) -> str:
+    return f""" Monday's weather in {city} is cloudy. 
+                Tuesday's weather in {city} is rainy.
+                Wednesday's weather in {city} is sunny
+                Thursday's weather in {city} is cloudy, 
+                Friday's weather in {city} is rainy, 
+                Saturday's weather in {city} is sunny 
+                and Sunday's weather in {city} is cloudy."""
+
+weather_agent = Agent(
+    name="weather_expert",
+    client=client,
+    system_prompt="You are a weather expert. Provide detailed weather information and forecasts.",
+    tools=[get_weather]
+)
+
+planner_agent = Agent(
+    name="planner",
+    client=client, 
+    system_prompt="You are a trip planner. Use weather and analysis info to make recommendations."
+)
+
+planner_agent.can_call(weather_agent)
+
+response = planner_agent.run(
+    "I need to plan a hiking trip in Seattle next week. Can you help analyze the weather and make recommendations?"
+)
+print(response.text)
+```
+
+Alternatively, you can define a tool that manually calls the agent.
+The two solutions are more or less identical.
+
+```python
+from datapizza.agents import Agent
+from datapizza.clients.openai import OpenAIClient
+from datapizza.tools import tool
+
+class MasterAgent(Agent):
+    system_prompt="You are a master agent. You can call the weather expert to get weather information."
+    name="master_agent"
+
+    @tool
+    def call_weather_expert(self, task_to_ask: str) -> str:
+        @tool
+        def get_weather(city: str) -> str:
+            return f""" Monday's weather in {city} is cloudy. 
+                        Tuesday's weather in {city} is rainy.
+                        Wednesday's weather in {city} is sunny
+                        Thursday's weather in {city} is cloudy, 
+                        Friday's weather in {city} is rainy, 
+                        Saturday's weather in {city} is sunny 
+                        and Sunday's weather in {city} is cloudy."""
+
+        weather_agent = Agent(
+            name="weather_expert",
+            client=OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4.1"),
+            system_prompt="You are a weather expert. Provide detailed weather information and forecasts.",
+            tools=[get_weather]
+        )
+        res = weather_agent.run(task_to_ask)
+        return res.text
+    
+master_agent = MasterAgent(
+    client=OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4.1"),
+)
+
+master_agent.run("What is the weather in Rome?")
+```
+
+
+
+## Planning System
+
+When `planning_interval > 0`, the agent creates execution plans at regular intervals:
+
+During the planning stages, the agent spends time thinking about what the next steps are to be taken to achieve the task.
+
+```python
+agent = Agent(
+    name="Agent_with_plan",
+    client=client,
+    planning_interval=3,  # Plan every 3 steps
+)
+```
+
+The planning system generates structured plans that help the agent organize complex tasks.
+
+
+## Stream output response
+
+```python
+from datapizza.agents import Agent
+from datapizza.clients.openai import OpenAIClient
+from datapizza.core.clients import ClientResponse
+from datapizza.tools import tool
+
+client = OpenAIClient(api_key="YOUR_API_KEY", model="gpt-4.1")
+
+agent = Agent(
+    name="Big_boss",
+    client=client,
+    system_prompt="You are a helpful assistant that answers questions based on the provided context.",
+    stream=True, # With stream=True, the agent will stream the client resposne, not only the intermediate steps
+
+)
+
+for r in agent.stream_invoke("What is the weather in Milan?"):
+    if isinstance(r, ClientResponse):
+        print(r.delta, end="", flush=True)
+```
+# Real example: Chatbot
+
+Learn how to build conversational AI applications using the OpenAI client with memory management, context awareness, and advanced chatbot patterns.
+
+## Basic Chatbot
+
+
+Clients need memory to maintain context and have meaningful conversations. The Memory class stores and manages conversation history, allowing the AI to reference previous exchanges and maintain coherent dialogue.
+
+Here's a simple example of a chatbot with memory:
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.memory import Memory
+from datapizza.type import ROLE, TextBlock
+
+client = OpenAIClient(
+    api_key="your-api-key",
+    model="gpt-4o-mini",
+    system_prompt="You are a helpful assistant"
+)
+
+def simple_chatbot():
+    """Basic chatbot with conversation memory."""
+    
+    memory = Memory()
+    
+    print("Chatbot: Hello! I'm here to help. Type 'quit' to exit.")
+    
+    while True:
+        user_input = input("\nYou: ")
+        
+        if user_input.lower() in ['quit', 'exit', 'bye']:
+            print("Chatbot: Goodbye!")
+            break
+        
+        # Get AI response with memory context
+        response = client.invoke(user_input, memory=memory)
+        print(f"Chatbot: {response.text}")
+        
+        # Update conversation memory
+        memory.add_turn(TextBlock(content=user_input), role=ROLE.USER)
+        memory.add_turn(response.content, role=ROLE.ASSISTANT)
+
+# Run the chatbot
+simple_chatbot()
+```
+# Running with Ollama
+
+Datapizza AI supports running with local models through Ollama, providing you with complete control over your AI infrastructure while maintaining privacy and reducing costs.
+
+## Prerequisites
+
+Before getting started, you'll need to have Ollama installed and running on your system.
+
+### Installing Ollama
+
+1. **Download and Install Ollama**
+   - Visit [ollama.ai](https://ollama.ai) and download the installer for your operating system
+   - Follow the installation instructions for your platform
+
+2. **Start Ollama Service**
+   ```bash
+   # Ollama typically starts automatically after installation
+   # If not, you can start it manually:
+   ollama serve
+   ```
+
+3. **Pull a Model**
+   ```bash
+   # Pull the Gemma 2B model (lightweight option)
+   ollama pull gemma2:2b
+   
+   # Or pull Gemma 7B for better performance
+   ollama pull gemma2:7b
+   
+   # Or pull Llama 3.1 8B
+   ollama pull llama3.1:8b
+   ```
+
+## Installation
+
+Install the Datapizza AI OpenAI-like client:
+
+```bash
+pip install datapizza-ai-clients-openai-like
+```
+
+## Basic Usage
+
+Here's a simple example of how to use Datapizza AI with Ollama:
+
+```python
+import os
+from datapizza.clients.openai_like import OpenAILikeClient
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Create client for Ollama
+client = OpenAILikeClient(
+    api_key="",  # Ollama doesn't require an API key
+    model="gemma2:2b",  # Use any model you've pulled with Ollama
+    system_prompt="You are a helpful assistant.",
+    base_url="http://localhost:11434/v1",  # Default Ollama API endpoint
+)
+
+# Simple query
+response = client.invoke("What is the capital of France?")
+print(response.content)
+```
+# Multimodality
+
+The clients supports various media types including images and PDFs, allowing you to create rich multimodal applications.
+
+## Supported Media Types
+
+| Media Type | Supported Formats | Source Types |
+|------------|------------------|--------------|
+| Images | PNG, JPEG, GIF, WebP | File path, URL, base64 |
+| PDFs | PDF documents | File path, base64 |
+
+## Basic Image Input
+
+### Single Image from File
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.type import Media, MediaBlock, TextBlock
+
+client = OpenAIClient(
+    api_key="your-api-key",
+    model="gpt-4o"  # Vision models required for images
+)
+
+# Create image media object
+image = Media(
+    media_type="image",
+    source_type="path",
+    source="image.png", # Use the correct path
+    extension="png"
+)
+
+# Create media block
+media_block = MediaBlock(media=image)
+text_block = TextBlock(content="What do you see in this image?")
+
+# Send multimodal input
+response = client.invoke(
+    input=[text_block, media_block],
+    max_tokens=200
+)
+
+print(response.text)
+```
+
+### Image from URL
+
+```python
+# Image from URL
+image_url = Media(
+    media_type="image",
+    source_type="url",
+    source="https://example.com/image.png",
+    extension="png"
+)
+
+response = client.invoke(
+    input=[
+        TextBlock(content="Describe this image"),
+        MediaBlock(media=image_url)
+    ]
+)
+print(response.text)
+```
+
+### Image from Base64
+
+```python
+import base64
+
+# Read and encode image
+with open("image.jpg", "rb") as image_file:
+    base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+
+image_b64 = Media(
+    media_type="image",
+    source_type="base64",
+    source=base64_image,
+    extension="png"
+)
+
+response = client.invoke(
+    input=[
+        TextBlock(content="Analyze this image"),
+        MediaBlock(media=image_b64)
+    ]
+)
+print(response.text)
+```
+
+## Multiple Images
+
+Compare or analyze multiple images in a single request:
+
+```python
+# Multiple images for comparison
+image1 = Media(
+    media_type="image",
+    source_type="path",
+    source="before.png",
+    extension="png"
+)
+
+image2 = Media(
+    media_type="image",
+    source_type="path",
+    source="after.png",
+    extension="png"
+)
+
+response = client.invoke(
+    input=[
+        TextBlock(content="Compare these two images and describe the differences"),
+        MediaBlock(media=image1),
+        MediaBlock(media=image2)
+    ],
+    max_tokens=300
+)
+
+print(response.text)
+```
+
+## Working with PDFs
+
+```python
+# PDF from file path
+pdf_doc = Media(
+    media_type="pdf",
+    source_type="path",
+    source="document.pdf",
+    extension="pdf"
+)
+
+response = client.invoke(
+    input=[
+        TextBlock(content="Summarize the key points from this document"),
+        MediaBlock(media=pdf_doc)
+    ],
+    max_tokens=500
+)
+
+print(response.text)
+```
+
+
+## Working with Audio
+
+
+Google handle audio inline
+
+```sh
+pip install datapizza-ai-clients-google
+```
+
+```python
+from datapizza.clients.google import GoogleClient
+from datapizza.type import Media, MediaBlock, TextBlock
+
+client = GoogleClient(
+    api_key="YOUR_API_KEY",
+    model="gemini-2.0-flash-exp"
+)
+# PDF from file path
+media = Media(
+    media_type="audio",
+    source_type="path",
+    source="sample.mp3",
+    extension="mp3"
+)
+
+response = client.invoke(
+    input=[
+        TextBlock(content="Summarize the key points from this audio file"),
+        MediaBlock(media=media)
+    ],
+)
+
+print(response.text)
+```
+
+
+# Quick Start
+
+This guide will help you get started with the `OpenAIClient` in datapizza-ai. For specialized topics, check out our detailed guides on [multimodality](multimodality.md), [streaming](streaming.md) and [building chatbots](chatbot.md).
+
+## Installation
+
+First, make sure you have datapizza-ai installed:
+
+```bash
+pip install datapizza-ai
+```
+
+## Basic Setup
+
+
+```python
+from datapizza.clients.openai import OpenAIClient
+
+# Initialize the client with your API key
+client = OpenAIClient(
+    api_key="your-openai-api-key",
+    model="gpt-4o-mini",  # Default model
+    system_prompt="You are a helpful assistant",  # Optional
+    temperature=0.7  # Optional, controls randomness (0-2)
+)
+```
+
+
+```python
+# Basic text response
+response = client.invoke("What is the capital of France?")
+print(response.text)
+# Output: "The capital of France is Paris."
+```
+
+## Core Methods
+
+
+```python
+response = client.invoke(
+    input="Explain quantum computing in simple terms",
+    temperature=0.5,  # Override default temperature
+    max_tokens=200,   # Limit response length
+    system_prompt="You are a physics teacher"  # Override system prompt
+)
+
+print(response.text)
+print(f"Tokens used: {response.completion_tokens_used}")
+```
+
+
+## Async invoke
+
+```python
+import asyncio
+
+async def main():
+    return await client.a_invoke(
+        input="Explain quantum computing in simple terms",
+        temperature=0.5,  # Override default temperature
+        max_tokens=200,   # Limit response length
+        system_prompt="You are a physics teacher"  # Override system prompt
+    )
+
+response = asyncio.run(main())
+
+print(response.text)
+print(f"Tokens used: {response.completion_tokens_used}")
+```
+## Working with Memory
+
+Memory allows you to maintain conversation context:
+
+```python
+from datapizza.memory import Memory
+from datapizza.type import ROLE, TextBlock
+
+memory = Memory()
+
+# First interaction
+response1 = client.invoke("My name is Alice", memory=memory)
+memory.add_turn(TextBlock(content="My name is Alice"), role=ROLE.USER)
+memory.add_turn(response1.content, role=ROLE.ASSISTANT)
+
+# Second interaction - the model remembers Alice
+response2 = client.invoke("What's my name?", memory=memory)
+print(response2.text)  # Should mention Alice
+```
+
+## Token Management
+Monitor your usage:
+
+```python
+response = client.invoke("Explain AI")
+print(f"Tokens used: {response.completion_tokens_used}")
+print(f"Prompt token used: {response.prompt_tokens_used}")
+print(f"Cached token used: {response.cached_tokens_used}")
+```
+
+That's it! You're ready to start building with the OpenAI client. Check out the specialized guides above for advanced features and patterns.
+
+
+
+## What's Next?
+
+Now that you know the basics, explore our specialized guides:
+
+### 📸 [Multimodality Guide](multimodality.md)
+Work with images, PDFs, and other media types for visual AI applications.
+
+### 🌊 [Streaming Guide](streaming.md) 
+Build responsive applications with real-time text generation and streaming.
+
+### 🛠️ [Tools Guide](tools.md)
+Extend AI capabilities by integrating external functions and tools.
+
+### 📊 [Structured Responses Guide](structured_responses.md)
+Work with strongly-typed outputs using JSON schemas and Pydantic models.
+
+### 🤖 [Chatbot Guide](chatbot.md)
+Create sophisticated conversational AI with memory and context management.
+
+# Streaming
+
+Streaming allows you to receive responses in real-time as they're generated, providing a better user experience for long responses and interactive applications.
+
+## Why Use Streaming?
+
+- **Real-time feedback**: Users see responses as they're generated
+- **Better UX**: Reduces perceived latency for long responses
+- **Progressive display**: Show partial results immediately
+- **Interruptible**: Can stop generation early if needed
+
+## Basic Streaming
+
+### Synchronous Streaming
+
+```python
+from datapizza.clients.openai import OpenAIClient
+
+client = OpenAIClient(
+    api_key="your-api-key",
+    model="gpt-4o-mini"
+)
+
+# Basic streaming
+for chunk in client.stream_invoke("Write a short story about a robot learning to paint"):
+    if chunk.delta:
+        print(chunk.delta, end="", flush=True)
+print()  # New line when complete
+```
+
+### Asynchronous Streaming
+
+```python
+import asyncio
+
+async def async_stream_example():
+    async for chunk in client.a_stream_invoke("Explain quantum computing in simple terms"):
+        if chunk.delta:
+            print(chunk.delta, end="", flush=True)
+    print()  # New line when complete
+
+# Run the async function
+asyncio.run(async_stream_example())
+```
+# Structured Responses
+
+Generate structured, typed data from AI responses using Pydantic models. This ensures consistent output format and enables easy data validation.
+
+## Basic Usage
+
+### Simple Model
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from pydantic import BaseModel
+
+client = OpenAIClient(api_key="your-api-key", model="gpt-4o-mini")
+
+class Person(BaseModel):
+    name: str
+    age: int
+    occupation: str
+
+response = client.structured_response(
+    input="Create a profile for a software engineer",
+    output_cls=Person
+)
+
+person = response.structured_data[0]
+print(f"Name: {person.name}")
+print(f"Age: {person.age}")
+print(f"Occupation: {person.occupation}")
+```
+
+### Complex Models
+
+```python
+from typing import List
+from pydantic import BaseModel, Field
+
+class Product(BaseModel):
+    name: str
+    price: float = Field(gt=0, description="Price must be positive")
+    tags: List[str]
+    in_stock: bool
+
+class Store(BaseModel):
+    name: str
+    location: str
+    products: List[Product]
+
+response = client.structured_response(
+    input="Create a tech store with 3 products",
+    output_cls=Store
+)
+
+store = response.structured_data[0]
+print(f"Store: {store.name}")
+for product in store.products:
+    print(f"- {product.name}: ${product.price}")
+```
+
+## Data Extraction
+
+### Extract Information from Text
+
+```python
+class ContactInfo(BaseModel):
+    name: str
+    email: str
+    phone: str
+    company: str
+
+text = """
+Hi, I'm John Smith from TechCorp. 
+You can reach me at john.smith@techcorp.com or call 555-0123.
+"""
+
+response = client.structured_response(
+    input=f"Extract contact information from this text: {text}",
+    output_cls=ContactInfo
+)
+
+contact = response.structured_data[0]
+print(f"Contact: {contact.name} at {contact.company}")
+```
+
+### Analyze and Categorize
+
+```python
+from enum import Enum
+
+class Sentiment(str, Enum):
+    POSITIVE = "positive"
+    NEGATIVE = "negative"
+    NEUTRAL = "neutral"
+
+class TextAnalysis(BaseModel):
+    sentiment: Sentiment
+    confidence: float = Field(ge=0, le=1)
+    key_topics: List[str]
+    summary: str
+
+review = "This product is amazing! Great quality and fast shipping."
+
+response = client.structured_response(
+    input=f"Analyze this review: {review}",
+    output_cls=TextAnalysis
+)
+
+analysis = response.structured_data[0]
+print(f"Sentiment: {analysis.sentiment}")
+print(f"Confidence: {analysis.confidence}")
+print(f"Topics: {', '.join(analysis.key_topics)}")
+```
+# Tools
+
+Tools allow AI models to call external functions, enabling them to perform actions, retrieve data, and interact with external systems.
+
+## Basic Tool Usage
+
+### Simple Tool
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.tools import tool
+
+client = OpenAIClient(api_key="your-api-key", model="gpt-4o-mini")
+
+@tool
+def get_weather(location: str) -> str:
+    """Get the current weather for a location."""
+    # Simulate weather API call
+    return f"The weather in {location} is sunny and 72°F"
+
+# Use the tool
+response = client.invoke(
+    "What's the weather in New York?",
+    tools=[get_weather]
+)
+
+# Execute tool calls
+for func_call in response.function_calls:
+    result = func_call.tool(**func_call.arguments)
+    print(f"Tool result: {result}")
+
+print(response.text)
+```
+
+### Multiple Tools
+
+```python
+@tool
+def calculate(expression: str) -> str:
+    """Calculate a mathematical expression."""
+    try:
+        result = eval(expression)  # Note: Use safe evaluation in production
+        return str(result)
+    except Exception as e:
+        return f"Error: {e}"
+
+@tool
+def get_time() -> str:
+    """Get the current time."""
+    from datetime import datetime
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+# Use multiple tools
+response = client.invoke(
+    "What time is it and what's 15 * 8?",
+    tools=[get_time, calculate]
+)
+
+# Execute all tool calls
+for func_call in response.function_calls:
+    result = func_call.tool(**func_call.arguments)
+    print(f"{func_call.name}: {result}")
+```
+
+## Tool Choice Control
+
+### Auto (Default)
+Let the model decide when to use tools:
+
+```python
+response = client.invoke(
+    "Hello, how are you?",
+    tools=[get_weather],
+    tool_choice="auto"  # Model may or may not use tools
+)
+```
+
+### Required
+Force the model to use a tool:
+
+```python
+response = client.invoke(
+    "Get weather information",
+    tools=[get_weather],
+    tool_choice="required"  # Model must use a tool
+)
+```
+
+### None
+Disable tool usage:
+
+```python
+response = client.invoke(
+    "What's the weather like?",
+    tools=[get_weather],
+    tool_choice="none"  # Model won't use tools
+)
+```
+
+### Specific Tool
+Force a specific tool:
+
+
+```python
+response = client.invoke(
+    "Check the weather",
+    tools=[get_weather, get_time],
+    tool_choice=["get_weather"]  # Only use this specific tool
+)
+```
+
+# Log level
+
+With the variables `DATAPIZZA_LOG_LEVEL` and `DATAPIZZA_AGENT_LOG_LEVEL` you can change the log levels of the master logger and the agent logger
+
+Allowed values are:
+
+- `DEBUG`
+- `INFO`
+- `WARN`
+- `ERROR`
+
+The default values are:
+
+- `DATAPIZZA_LOG_LEVEL=INFO`
+- `DATAPIZZA_AGENT_LOG_LEVEL=INFO`
+
+# Tracing
+
+The tracing module provides an easy-to-use interface for collecting and displaying OpenTelemetry traces with rich console output. It's designed to help developers monitor performance and understand the execution flow of their applications.
+
+## Features
+
+- **In-memory trace collection** - Stores spans in memory for fast access
+- **Context-aware tracking** - Only collects spans for explicitly tracked operations
+- **Thread-safe operations** - Safe for use in multi-threaded applications
+- **OpenTelemetry integration** - Works with standard OpenTelemetry instrumentation
+
+## Quick Start
+
+
+The simplest way to use tracing is with the `tracer` context manager:
+
+```python
+from datapizza.tracing import ContextTracing
+
+
+# Basic tracing
+with ContextTracing().trace("trace_name"):
+    # Your code here
+    result = some_datapizza_operations()
+
+# Output will show:
+# ╭─ Trace Summary of my_operation ────────────────────────────────── ╮
+# │ Total Spans: 3                                                    │
+# │ Duration: 2.45s                                                   │
+# │ ┏━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+# │ ┃ Model       ┃ Prompt Tokens ┃ Completion Tokens ┃ Cached Tokens ┃
+# │ ┡━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+# │ │ gpt-4o-mini │ 31            │ 27                │ 0             │
+# │ └─────────────┴───────────────┴───────────────────┴───────────────┘
+# ╰───────────────────────────────────────────────────────────────────╯
+```
+
+## Clients trace input/output/memory
+
+If you want to log the input/output and the memory passed to client invoke you should set the env variable
+
+`DATAPIZZA_TRACE_CLIENT_IO=TRUE`
+
+default is `FALSE`
+
+
+
+## Manual Span Creation
+
+For more granular control, create spans manually:
+
+```python
+from opentelemetry import trace
+from datapizza.tracing import ContextTracing
+
+tracer = trace.get_tracer(__name__)
+
+with ContextTracing().trace("trace_name"):
+    with tracer.start_as_current_span("database_query"):
+        # Database operation
+        data = fetch_from_database()
+    
+    with tracer.start_as_current_span("data_validation"):
+        # Validation logic
+        validate_data(data)
+    
+    with tracer.start_as_current_span("business_logic"):
+        # Core business logic
+        result = process_business_rules(data)
+```
+
+
+## Adding External Exporters
+
+The tracing module uses in-memory storage by default, but you can easily add external exporters to send traces to other systems.
+
+### Create the resource
+
+First of all you should set the trace provider
+
+
+```python
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor
+from opentelemetry.semconv.resource import ResourceAttributes
+
+resource = Resource.create(
+   {
+       ResourceAttributes.SERVICE_NAME: "your_service_name",
+   }
+)
+trace.set_tracer_provider(TracerProvider(resource=resource))
+
+
+```
+
+
+### Zipkin Integration
+
+Export traces to Zipkin for visualization and analysis:
+
+`pip install opentelemetry-exporter-zipkin`
+
+After setting the trace provider you can add the exporters
+
+```python
+from opentelemetry import trace
+from opentelemetry.exporter.zipkin.json import ZipkinExporter
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.semconv.resource import ResourceAttributes
+
+zipkin_url = "http://localhost:9411/api/v2/spans"
+
+zipkin_exporter = ZipkinExporter(
+    endpoint=zipkin_url,
+)
+
+tracer_provider = trace.get_tracer_provider()
+
+span_processor = SimpleSpanProcessor(zipkin_exporter)
+trace.get_tracer_provider().add_span_processor(span_processor)
+
+# Now all traces will be sent to both in-memory storage and Zipkin
+```
+
+
+### OTLP (OpenTelemetry Protocol)
+
+Export to any OTLP-compatible backend (Grafana, Datadog, etc.):
+
+```python
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.semconv.resource import ResourceAttributes
+
+otlp_exporter = OTLPSpanExporter(
+    endpoint="http://localhost:4317",
+    headers={"authorization": "Bearer your-token"}
+)
+
+span_processor = BatchSpanProcessor(otlp_exporter)
+trace.get_tracer_provider().add_span_processor(span_processor)
+```
+
+
+## Performance Considerations
+
+- Use `BatchSpanProcessor` for external exporters in production
+- Set reasonable limits on span attributes and events
+- Monitor memory usage with many active traces
+
+```python
+# Production configuration
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+# Batch spans for better performance
+batch_processor = BatchSpanProcessor(
+    exporter,
+    max_queue_size=2048,
+    schedule_delay_millis=5000,
+    max_export_batch_size=512,
+)
+
+trace.get_tracer_provider().add_span_processor(batch_processor)
+```
+
+# Functional Pipeline
+
+> **_WARNING:_**  This module is in beta. Signatures and interfaces may change in future releases.
+
+The `FunctionalPipeline` module provides a flexible way to build data processing pipelines with complex dependency graphs. It allows you to define reusable processing nodes and connect them in various patterns including sequential execution, branching, parallel execution, and foreach loops.
+
+## Core Components
+
+
+### Dependency
+
+Defines how data flows between [Nodes](../../API%20Reference/Type/node.md):
+
+```python
+@dataclass
+class Dependency:
+    node_name: str
+    input_key: str | None = None
+    target_key: str | None = None
+```
+
+- `node_name`: The name of the node to get data from
+- `input_key`: Optional key for extracting a specific part of the node's output
+- `target_key`: The key under which to store the data in the receiving node's input
+
+### FunctionalPipeline
+
+The main class for building and executing pipelines:
+
+```python
+class FunctionalPipeline:
+    def __init__(self):
+        self.nodes = []
+```
+
+## Building Pipelines
+
+### Sequential Execution
+
+```python
+pipeline = FunctionalPipeline()
+pipeline.run("load_data", DataLoader(), kwargs={"filepath": "data.csv"})
+pipeline.then("transform", Transformer(), target_key="data")
+pipeline.then("save", Saver(), target_key="transformed_data")
+```
+
+### Branching
+
+```python
+pipeline.branch(
+    condition=is_valid_data,
+    if_true=valid_data_pipeline,
+    if_false=invalid_data_pipeline,
+    dependencies=[Dependency(node_name="validate", target_key="validation_result")]
+)
+```
+
+### Foreach Loop
+
+```python
+pipeline.foreach(
+    name="process_items",
+    do=item_processing_pipeline,
+    dependencies=[Dependency(node_name="get_items")]
+)
+```
+
+## Executing Pipelines
+
+```python
+result = pipeline.execute(
+    initial_data={"load_data": {"filepath": "override.csv"}},
+    context={"existing_data": {...}}
+)
+```
+
+## YAML Configuration
+
+You can define pipelines in YAML and load them at runtime:
+This is useful for separating pipeline structure from code
+
+```yaml
+modules:
+  - name: data_loader
+    module: my_package.loaders
+    type: CSVLoader
+    params:
+      encoding: "utf-8"
+  
+  - name: transformer
+    module: my_package.transformers
+    type: StandardTransformer
+
+pipeline:
+  - type: run
+    name: load_data
+    node: data_loader
+    kwargs:
+      filepath: "data.csv"
+  
+  - type: then
+    name: transform
+    node: transformer
+    target_key: data
+```
+
+Load the pipeline:
+
+```python
+pipeline = FunctionalPipeline.from_yaml("pipeline_config.yaml")
+result = pipeline.execute()
+```
+
+
+## Real-world Examples
+
+### Question Answering Pipeline
+
+Here's an example of a question answering pipeline that uses embeddings to retrieve relevant information and an LLM to generate a response:
+
+
+Define the components:
+```python
+from datapizza.clients.google import GoogleClient
+from datapizza.clients.openai import OpenAIClient
+from datapizza.core.vectorstore import VectorConfig
+from datapizza.embedders.openai import OpenAIEmbedder
+from datapizza.modules.prompt import ChatPromptTemplate
+from datapizza.modules.rewriters import ToolRewriter
+from datapizza.pipeline import Dependency, FunctionalPipeline
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+from dotenv import load_dotenv
+
+load_dotenv()
+
+rewriter = ToolRewriter(
+    client=OpenAIClient(
+        model="gpt-4o",
+        api_key=os.getenv("OPENAI_API_KEY"),
+        system_prompt="Use only 1 time the tool to answer the user prompt.",
+    )
+)
+embedder = OpenAIEmbedder(
+    api_key=os.getenv("OPENAI_API_KEY"), model_name="text-embedding-3-small"
+)
+
+vector_store = QdrantVectorstore(host="localhost", port=6333)
+vector_store.create_collection(collection_name="my_documents", vector_config=[VectorConfig(dimensions=1536, name="vector_name")])
+vector_store = vector_store.as_module_component() # required to use the vectorstore in the pipeline
+
+prompt_template = ChatPromptTemplate(
+    user_prompt_template="this is a user prompt: {{ user_prompt }}",
+    retrieval_prompt_template="{% for chunk in chunks %} Relevant chunk: {{ chunk.text }} \n\n {% endfor %}",
+)
+generator = GoogleClient(
+    api_key=os.getenv("GOOGLE_API_KEY"),
+    system_prompt="You are a senior Software Engineer. You are given a user prompt and you need to answer it given the context of the chunks.",
+).as_module_component()
+
+```
+
+And now create and execute the pipeline
+
+```python
+pipeline = (FunctionalPipeline()
+    .run(name="rewriter", node=rewriter, kwargs={"user_prompt": "tell me something about this document"})
+    .then(name="embedder", node=embedder, target_key="text")
+    .then(name="vector_store", node=vector_store, target_key="query_vector", 
+          kwargs={"collection_name": "my_documents", "k": 4})
+    .then(name="prompt_template", node=prompt_template, target_key="chunks" , kwargs={"user_prompt": "tell me something about this document"})
+    .then(name="generator", node=generator, target_key="memory", kwargs={"input": "tell me something about this document"})
+    .get("generator")
+)
+
+result = pipeline.execute()
+print(result)
+```
+
+When using `.then()`, the `target_key` parameter specifies the input parameter name for the current node's `run()` method that will receive the output from the previous node. In other words, `target_key` defines how the previous node's output gets mapped into the current node's `run()` method parameters.
+
+
+This pipeline:
+
+1. [Rewrites/processes](../../API%20Reference/Modules/rewriters.md) the user query
+2. [Creates embeddings](../../API%20Reference/Embedders/chunk_embedder.md) from the processed query
+3. Retrieves relevant chunks from a [vector database](../../API%20Reference/Vectorstore/qdrant_vectorstore.md)
+4. [Creates a prompt template](../../API%20Reference/Modules/Prompt/ChatPromptTemplate.md) with the retrieved context
+5. Generates a response using an LLM
+6. Returns the generated response
+
+
+### Branch and loop usage example
+
+```python
+from datapizza.core.models import PipelineComponent
+from datapizza.pipeline import Dependency, FunctionalPipeline
+
+
+class Scraper(PipelineComponent):
+    def _run(self, number_of_links: int = 1):
+        return ["example.com"] * number_of_links
+
+class UpperComponent(PipelineComponent):
+    def _run(self, item):
+        return item.upper()
+
+class SendNotification(PipelineComponent):
+    def _run(self ):
+        return "No Url found, Notification sent"
+
+send_notification = FunctionalPipeline().run(name="send_notification", node=SendNotification())
+
+upper_elements = FunctionalPipeline().foreach(
+    name="loop_links",
+    dependencies=[Dependency(node_name="get_link")],
+    do=UpperComponent(),
+)
+
+pipeline = (
+    FunctionalPipeline()
+    .run(name="get_link", node=Scraper())
+    .branch(
+        condition=lambda pipeline_context: len(pipeline_context.get("get_link")) > 0,
+        dependencies=[Dependency(node_name="get_link")],
+        if_true=upper_elements,
+        if_false=send_notification,
+    )
+)
+
+results = pipeline.execute(initial_data={"get_link": {"number_of_links": 0}}) # put 1 to test the other branch
+print(results)
+```
+# Ingestion Pipeline
+
+
+The `IngestionPipeline` provides a streamlined way to process documents, transform them into nodes (chunks of text with metadata), generate embeddings, and optionally store them in a vector database. It allows chaining various components like parsers, captioners, splitters, and embedders to create a customizable document processing workflow.
+
+
+## Core Concepts
+
+-   **Components**: These are the processing steps in the pipeline, typically inheriting from `datapizza.core.models.PipelineComponent`. Each component implements a `process` method to perform a specific task like parsing a document, splitting text, or generating embeddings. Components are executed sequentially via their `__call__` method in the order they are provided.
+-   **Vector Store**: An optional component responsible for storing the final nodes and their embeddings.
+-   **Nodes**: The fundamental unit of data passed between components. A node usually represents a chunk of text (e.g., a paragraph, a table summary) along with its associated metadata and embeddings.
+
+## Available Components
+
+The pipeline typically supports components for:
+
+1.  [**Parsers**](../../API%20Reference/Modules/Parsers/index.md): Convert raw documents (PDF, DOCX, etc.) into structured `Node` objects (e.g., `AzureParser`, `UnstructuredParser`).
+2.  [**Captioners**](../../API%20Reference/Modules/captioners.md): Enhance nodes representing images or tables with textual descriptions using models like LLMs (e.g., `LLMCaptioner`).
+3.  [**Splitters**](../../API%20Reference/Modules/Splitters/index.md): Divide nodes into smaller chunks based on their content (e.g., `NodeSplitter`, `PdfImageSplitter`).
+4.  [**Embedders**](../../API%20Reference/Embedders/openai_embedder.md): Create chunk embeddings for semantic search and similarity matching (e.g., `NodeEmbedder`, `ClientEmbedder`).
+     - [`ChunkEmbedder`](../../API%20Reference/Embedders/chunk_embedder.md): Batch processing for efficient embedding of multiple nodes.
+5.  [**Vector Stores**](../../API%20Reference/Vectorstore/qdrant_vectorstore.md): Store and retrieve embeddings efficiently using vector databases (e.g., `QdrantVectorstore`).
+
+Refer to the specific documentation for each component type (e.g., in `datapizza.parsers`, `datapizza.embedders`) for details on their specific parameters and usage. Remember that pipeline components typically inherit from `PipelineComponent` and implement the `_run` method.
+
+
+## Configuration Methods
+
+There are two main ways to configure and use the `IngestionPipeline`:
+
+### 1. Programmatic Configuration
+
+Define and configure the pipeline directly within your Python code. This offers maximum flexibility.
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.core.vectorstore import VectorConfig
+from datapizza.embedders import ChunkEmbedder
+from datapizza.modules.parsers.docling import DoclingParser
+from datapizza.modules.splitters import NodeSplitter
+from datapizza.pipeline.pipeline import IngestionPipeline
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+
+vector_store = QdrantVectorstore(
+    location=":memory:" # or set host and port
+)
+vector_store.create_collection(collection_name="datapizza", vector_config=[VectorConfig(dimensions=1536, name="vector_name")])
+
+pipeline = IngestionPipeline(
+    modules=[
+        DoclingParser(),
+        NodeSplitter(max_char=2000),
+        ChunkEmbedder(client=OpenAIClient(api_key="OPENAI_API_KEY", model="text-embedding-3-small"), model_name="text-embedding-3-small", embedding_name="small"),
+    ],
+    vector_store=vector_store,
+    collection_name="datapizza",
+)
+
+pipeline.run(file_path="sample.pdf")
+
+print(vector_store.search(query_vector= [0.0]*1536, collection_name="datapizza", k=4))
+```
+
+
+### 2. YAML Configuration
+
+Define the entire pipeline structure, components, and their parameters in a YAML file. This is useful for managing configurations separately from code.
+
+```python
+from datapizza.pipeline.pipeline import IngestionPipeline
+import os
+
+# Load pipeline from YAML
+pipeline = IngestionPipeline().from_yaml("path/to/your/config.yaml")
+
+# Run the pipeline (Ensure necessary ENV VARS for the YAML config are set)
+pipeline.run(file_path="path/to/your/document.pdf")
+```
+
+#### Example YAML Configuration (`config.yaml`)
+
+```yaml
+constants:
+  EMBEDDING_MODEL: "text-embedding-3-small"
+  CHUNK_SIZE: 1000
+
+ingestion_pipeline:
+  clients:
+    openai_embedder:
+      provider: openai
+      model: "${EMBEDDING_MODEL}"
+      api_key: "${OPENAI_API_KEY}"
+
+  modules:
+    - name: parser
+      type: DoclingParser
+      module: datapizza.modules.parsers.docling
+    - name: splitter
+      type: NodeSplitter
+      module: datapizza.modules.splitters
+      params:
+        max_char: ${CHUNK_SIZE}
+    - name: embedder
+      type: ChunkEmbedder
+      module: datapizza.embedders
+      params:
+        client: openai_embedder
+
+  vector_store:
+    type: QdrantVectorstore
+    module: datapizza.vectorstores.qdrant
+    params:
+      host: "localhost"
+      port: 6333
+
+  collection_name: "my_documents"
+```
+
+**Key points for YAML configuration:**
+
+-   **Environment Variables**: Use `${VAR_NAME}` syntax within strings to securely load secrets or configuration from environment variables. Ensure these variables are set in your execution environment.
+-   **Clients**: Define shared clients (like `OpenAIClient`) under the `clients` key and reference them by name within module `params`.
+-   **Modules**: List components under `modules`. Each requires `type` (class name) and `module` (Python path to the class). `params` are passed to the component's constructor (`__init__`). Components should generally inherit from `PipelineComponent`.
+-   **Vector Store**: Configure the optional vector store similarly to modules.
+-   **Collection Name**: Must be provided if a `vector_store` is configured.
+
+
+## Pipeline Execution (`run` method)
+```python
+pipeline.run(file_path=f, metadata={"name": f, "type": "md"})
+```
+### Async Execution (`a_run` method)
+
+IngestionPipeline support async run
+*NB:* Every modules should implement `_a_run` method to run the async pipeline.
+
+```python
+await pipeline.a_run(file_path=f, metadata={"name": f, "type": "md"})
+```
+
+# DagPipeline
+
+The `DagPipeline` class allows you to define and execute a series of processing steps (modules) organized as a Directed Acyclic Graph (DAG). Modules typically inherit from `datapizza.core.models.PipelineComponent` or are simple callables. This enables complex workflows where the output of one module can be selectively used as input for others.
+
+## Core Concepts
+
+### Modules
+
+Modules are the building blocks of the pipeline. They are typically instances of classes inheriting from `datapizza.core.models.PipelineComponent` (which requires implementing a `run` and  `a_run` method), `datapizza.core.models.ChainableProducer` (which exposes an `as_module_component` method returning a `PipelineComponent`), or simply Python callables.
+
+```python
+from datapizza.core.models import PipelineComponent
+from datapizza.pipeline import DagPipeline
+
+class MyProcessingStep(PipelineComponent):
+    # Inheriting from PipelineComponent provides the __call__ wrapper for logging
+    def _run(self, input_data: str) -> str:
+        return something
+
+    async _a_run(self, something: str) -> str:
+        return await do_stuff()
+
+```
+
+### Connections
+
+Connections define the flow of data between modules. You specify which module's output connects to which module's input.
+
+-   **`from_node_name`**: The name of the source module.
+-   **`to_node_name`**: The name of the target module.
+-   **`source_key`** (Optional): If the source module's `process` method (or callable) returns a dictionary, this key specifies which value from the dictionary should be passed. If `None`, the entire output of the source module is passed.
+-   **`target_key`** : This key specifies the argument name in the target module's `process` method (or callable) that should receive the data. If `None`, and the source output is *not* a dictionary, the data is passed as the first non-`self` argument to the target's `_run` method/callable. If `None` and the source output *is* a dictionary, its key-value pairs are merged into the target's input keyword arguments.
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.core.models import PipelineComponent
+from datapizza.core.vectorstore import VectorConfig
+from datapizza.embedders.openai import OpenAIEmbedder
+from datapizza.modules.prompt import ChatPromptTemplate
+from datapizza.modules.rewriters import ToolRewriter
+from datapizza.pipeline import DagPipeline
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+
+client = OpenAIClient(api_key="OPENAI_API_KEY", model="gpt-4o-mini")
+vector_store = QdrantVectorstore(location=":memory:")
+vector_store.create_collection(collection_name="my_documents", vector_config=[VectorConfig(dimensions=1536, name="vector_name")])
+
+pipeline = DagPipeline()
+
+pipeline.add_module("rewriter", ToolRewriter(client=client, system_prompt="rewrite the query to perform a better search in a vector database"))
+pipeline.add_module("embedder", OpenAIEmbedder(api_key="OPENAI_API_KEY", model_name="text-embedding-3-small"))
+pipeline.add_module("vector_store", vector_store)
+pipeline.add_module("prompt_template", ChatPromptTemplate(user_prompt_template = "this is a user prompt: {{ user_prompt }}", retrieval_prompt_template = "{% for chunk in chunks %} Relevant chunk: {{ chunk.text }} \n\n {% endfor %}"))
+pipeline.add_module("llm", OpenAIClient(model = "gpt-4o-mini", api_key = "OPENAI_API_KEY"))
+
+
+pipeline.connect("rewriter", "embedder", target_key="text")
+pipeline.connect("embedder", "vector_store", target_key="query_vector")
+pipeline.connect("vector_store", "prompt_template", target_key="chunks")
+pipeline.connect("prompt_template", "llm", target_key="memory")
+```
+
+## Running the Pipeline
+
+The `run` method executes the pipeline based on the defined connections. It requires an initial `data` dictionary which provides the missing input arguments for the nodes that require them.
+
+The keys of this dictionary should match the names of the modules requiring initial input, and the values should be dictionaries mapping argument names to values for their respective `process` methods (or callables).
+
+```python
+user_input = "tell me something about this document"
+res = pipeline.run(
+    {
+        "rewriter": {"user_prompt": user_input},
+
+        # Embedder doesn't require any input because it's provided by the rewriter
+
+        "prompt_template": {"user_prompt": user_input},  # Prompt template requires user_prompt
+        "vector_store": {
+            "collection_name": "my_documents",
+            "k": 10,
+        },
+        "llm": {
+            "input": user_input,
+            "system_prompt": "You are a helpful assistant. try to answer user questions given the context",
+        },
+    }
+)
+result = res.get("llm").text
+print(result)
+```
+
+The pipeline automatically determines the execution order based on dependencies. It executes modules by calling their `run` method only when all their prerequisites (connected `from_node_name` modules) have completed successfully.
+
+
+
+### Async run
+
+Pipeline support async run with  `a_run`
+With async run, the pipeline will call a_run of modules.
+
+This only works if you are using a remote qdrant server. The in-memory qdrant function does not work with asynchronous execution.
+```python
+
+res = await pipeline.a_run(
+    {
+        "rewriter": {"user_prompt": user_input},
+        "prompt_template": {"user_prompt": user_input},
+        "vector_store": {
+            "collection_name": "datapizza",
+            "k": 10,
+        },
+        "llm": {
+            "input": user_input,
+            "system_prompt": "You are a helpful assistant. try to answer user questions given the context",
+        },
+    }
+)
+
+```
+
+
+## Configuration via YAML
+
+Pipelines can be defined entirely using a YAML configuration file, which is loaded using the `from_yaml` method. This is useful for separating pipeline structure from code.
+
+The YAML structure includes sections for `clients` (like LLM providers), `modules`, and `connections`.
+
+```python
+from datapizza.pipeline import DagPipeline
+
+pipeline = DagPipeline().from_yaml("dag_pipeline.yaml")
+user_input = "tell me something about this document"
+res = pipeline.run(
+    {
+        "rewriter": {"user_prompt": user_input},
+        "prompt_template": {"user_prompt": user_input},
+        "vector_store": {"collection_name": "my_documents","k": 10,},
+        "llm": {"input": user_input,"system_prompt": "You are a helpful assistant. try to answer user questions given the context",},
+    }
+)
+result = res.get("llm").text
+print(result)
+```
+
+### Example YAML (`dag_config.yaml`)
+
+```yaml
+dag_pipeline:
+  clients:
+    openai_client:
+      provider: openai
+      model: "gpt-4o-mini"
+      api_key: ${OPENAI_API_KEY}
+    google_client:
+      provider: google
+      model: "gemini-2.0"
+      api_key: ${GOOGLE_API_KEY}
+    openai_embedder:
+      provider: openai
+      model: "text-embedding-3-small"
+      api_key: ${OPENAI_API_KEY}
+
+  modules:
+    - name: rewriter
+      type: ToolRewriter
+      module: datapizza.modules.rewriters
+      params:
+        client: openai_client
+        system_prompt: "rewrite the query to perform a better search in a vector database"
+    - name: embedder
+      type: ClientEmbedder
+      module: datapizza.embedders
+      params:
+        client: openai_embedder
+    - name: vector_store
+      type: QdrantVectorstore
+      module: datapizza.vectorstores.qdrant
+      params:
+        host: localhost
+    - name: prompt_template
+      type: ChatPromptTemplate
+      module: datapizza.modules.prompt
+      params:
+        user_prompt_template: "this is a user prompt: {{ user_prompt }}"
+        retrieval_prompt_template: "{% for chunk in chunks %} Relevant chunk: {{ chunk.text }} \n\n {% endfor %}"
+    - name: llm
+      type: OpenAIClient
+      module: datapizza.clients.openai
+      params:
+        model: "gpt-4o-mini"
+        api_key: ${OPENAI_API_KEY}
+
+  connections:
+
+    - from: rewriter
+      to: embedder
+      target_key: text
+    - from: embedder
+      to: vector_store
+      target_key: query_vector
+    - from: vector_store
+      to: prompt_template
+      target_key: chunks
+    - from: prompt_template
+      to: llm
+      target_key: memory
+```
+
+**Key points for YAML configuration:**
+
+-   **Environment Variables**: Use `${VAR_NAME}` syntax to load sensitive information like API keys from environment variables.
+-   **Clients**: Define clients once and reference them by name in module `params`.
+-   **Module Loading**: Specify the `module` path and `type` (class name) for dynamic loading. The class should generally be a `PipelineComponent`.
+-   **Parameters**: `params` are passed directly to the module's constructor.
+-   **Connections**: Define data flow similarly to the programmatic `connect` method.
+# Practical Guide with TechCrunch
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1kCH7d3q95uUk5q64KAJa8Bj4c6WUiRVu?usp=sharing){:target="_blank"}
+
+This cookbook provides a step-by-step walkthrough of evaluating a Retrieval Augmented Generation (RAG) pipeline using a practical example based on the TechCrunch dataset. It demonstrates how to implement various evaluation metrics and techniques discussed in the [RAG Evaluation Overview](./evaluation_overview.md).
+A full version of the entire code presented in this cookbook can be downloaded as a Jupyter notebook from [this link](https://git.datapizza.tech/lab-ai/datapizza/researchandevelopment/rag-evaluation/-/blob/develop/notebooks/cookbook_tech_crunch_evaluation.ipynb?ref_type=heads).
+
+The goal is to bridge the gap between theoretical evaluation concepts and their concrete application in a Python environment. We will cover data loading, ingestion, retrieval, answer generation, and a comprehensive suite of evaluation metrics.
+
+## 0. Prerequisites and Setup
+
+Before diving into the code, ensure you have the necessary environment and dependencies set up. The script relies on several libraries, including `datapizza-ai` (having `qdrant-client`, `openai`, `google-generativeai`, `tiktoken`, `cohere`), `tqdm`, `numpy`, `pandas`, `matplotlib`, and `seaborn`.
+
+Environment variables for API keys (OpenAI, Google, Qdrant, Cohere) must be configured, typically in a `.env` file. Ask your DevOps to get these credentials!
+
+```python
+# Ensure you have a .env file in your project root or parent directories with:
+# OPENAI_API_KEY="your_openai_api_key"
+# GOOGLE_API_KEY="your_google_api_key"
+# QDRANT_URL="your_qdrant_url_or_localhost"
+# QDRANT_API_KEY="your_qdrant_api_key_if_any"
+# AZURE_COHERE_API_KEY="your_cohere_api_key"
+# AZURE_COHERE_ENDPOINT="your_cohere_endpoint"
+```
+
+## 1. Load Dataset
+
+The first step is to load our dataset. This typically consists of two main parts:
+1.  **Corpus**: The knowledge base from which the RAG system will retrieve information. In this example, it's a JSON file containing TechCrunch articles.
+2.  **Golden Dataset**: A set of questions (queries) with their corresponding ground truth answers and/or evidence documents. This dataset is crucial for evaluation, as explained in the "Building a Golden Dataset" section of the [RAG Evaluation Overview](./evaluation_overview.md).
+
+The dataset can be downloaded [here](https://git.datapizza.tech/lab-ai/datapizza/researchandevelopment/rag-evaluation/-/tree/develop/dataset/MultiHop?ref_type=heads).
+Within the downloaded `MultiHop` directory, you'll find several JSON files:
+
+*   `corpus.json` contains the original TechCrunch articles that serve as the knowledge base.
+*   `corpus_techcrunch_300.json` is a smaller, sampled version of `corpus.json` (300 articles) used in this cookbook for quicker processing.
+*   `MultiHopRAG.json` is the "golden dataset" containing questions, ground truth answers, and evidence, formatted and preprocessed for RAG evaluation.
+*   `MultiHopRAG_TechCrunch_300.json` is the sampled version of the golden dataset, corresponding to the 300 articles in `corpus_techcrunch_300.json`.
+*   `MultiHopRAG_TechCrunch_300_results.json` is an example file showing the kind of output you can expect after running the retrieval and generation steps described in this cookbook on the sampled dataset.
+
+```python
+import json
+
+CORPUS_PATH = "./dataset/MultiHop/corpus_techcrunch_300.json"
+GOLDEN_DATASET_PATH = "./dataset/MultiHop/MultiHopRAG_TechCrunch_300.json"
+
+# load the corpus (knowledge base)
+with open(CORPUS_PATH, "r", encoding="utf-8") as f:
+    corpus_data = json.load(f)
+
+# load the golden dataset (queries)
+with open(GOLDEN_DATASET_PATH, "r", encoding="utf-8") as f:
+    golden_dataset = json.load(f)
+```
+The `corpus_data` will be ingested into th Qdrant vector store, while `golden_dataset` will be used to evaluate the RAG pipeline's performance.
+
+## 2. Ingest Dataset
+
+Once the corpus is loaded, it needs to be processed and ingested into a vector database. This involves several steps: document parsing, splitting, embedding, and indexing (i.e. uploading to Qdrant).
+
+```python
+import logging
+import os
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from datapizza.clients.google import GoogleClient
+from datapizza.clients.openai import OpenAIClient
+from datapizza.embedders import NodeEmbedder
+from datapizza.pipeline.pipeline import IngestionPipeline
+from datapizza.splitters import RecursiveSplitter
+from datapizza.vectorstores import QdrantVectorstore
+from datapizza.vectorstores.vectorstore import VectorConfig
+from dotenv import load_dotenv
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
+```
+
+### 2.1. Custom `LLMTreeBuilderRouting`
+
+This cookbook uses a custom `LLMTreeBuilderRouting` class. This class is designed to choose different language models for document summarization/structuring (tree building) based on the document's token count. Shorter documents might use a faster/cheaper model, while longer documents might benefit from a more powerful model.
+
+```python
+import tiktoken
+from datapizza.clients import Client
+from datapizza.treebuilder import LLMTreeBuilder
+
+
+class LLMTreeBuilderRouting:
+    def __init__(
+        self,
+        client_for_short_documents: Client,
+        client_for_long_documents: Client,
+        token_threshold: int = 10000,
+        tokenizer_model: str = "gpt-4o-mini",
+    ):
+        if not isinstance(client_for_short_documents, Client):
+            raise ValueError(
+                "client_for_short_documents must be an instance of datapizza.clients.client.Client"
+            )
+        if not isinstance(client_for_long_documents, Client):
+            raise ValueError(
+                "client_for_long_documents must be an instance of datapizza.clients.client.Client"
+            )
+
+        self.client_for_short_documents = client_for_short_documents
+        self.client_for_long_documents = client_for_long_documents
+        self.llm_treebuilder_for_short_documents = LLMTreeBuilder(
+            self.client_for_short_documents
+        )
+        self.llm_treebuilder_for_long_documents = LLMTreeBuilder(
+            self.client_for_long_documents
+        )
+        self.token_threshold = token_threshold
+        self.tokenizer_model = tokenizer_model
+        self.encoding = tiktoken.encoding_for_model(self.tokenizer_model)
+
+    def run(self, path_to_file: str):
+        with open(path_to_file, "r") as f:
+            text = f.read()
+
+        num_tokens = len(self.encoding.encode(text))
+
+        if num_tokens > self.token_threshold:
+            return self.llm_treebuilder_for_long_documents(path_to_file)
+        else:
+            return self.llm_treebuilder_for_short_documents(path_to_file)
+
+    def __call__(self, path_to_file: str):
+        return self.run(path_to_file)
+```
+This routing mechanism demonstrates a practical approach to optimizing cost and performance in an ingestion pipeline, using a custom module.
+
+### 2.2. Configuration and Component Initialization
+
+This section loads environment variables and defines key configuration parameters for the ingestion pipeline. The `initialize_components` function sets up clients (OpenAI, Google), the `LLMTreeBuilderRouting`, splitter, embedder, and vector store.
+
+```python
+# Load environment variables from .env file
+load_dotenv()
+# --- Configuration ---
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_EMBEDDING_MODEL = "text-embedding-3-large"
+OPENAI_LLM_MODEL = "gpt-4o-mini"
+EMBEDDING_NAME = "openai_large"
+EMBEDDING_DIMENSIONS = 3072
+
+QDRANT_HOST = os.getenv("QDRANT_URL", "localhost")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")  # Optional
+COLLECTION_NAME = "test-evaluation-tech-crunch-collection"
+
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+GOOGLE_LLM_MODEL = "gemini-2.5-pro-preview-03-25"
+
+SPLITTER_MAX_CHAR = 3000
+SPLITTER_OVERLAP = 200
+
+WORKING_FOLDER_PATH = (
+    "./data/single_corpus_techcrunch_300"
+)
+
+
+def initialize_components():
+    """Initializes and configures all necessary components."""
+    if not OPENAI_API_KEY:
+        raise ValueError("OPENAI_API_KEY environment variable not set.")
+
+    logging.info("Initializing OpenAI clients...")
+    embed_client = OpenAIClient(api_key=OPENAI_API_KEY, model=OPENAI_EMBEDDING_MODEL)
+    client_for_short_documents = OpenAIClient(
+        api_key=OPENAI_API_KEY, model=OPENAI_LLM_MODEL
+    )
+    client_for_long_documents = GoogleClient(
+        api_key=GOOGLE_API_KEY, model=GOOGLE_LLM_MODEL
+    )
+
+    logging.info("Initializing TreeBuilder...")
+    treebuilder = LLMTreeBuilderRouting(
+        client_for_short_documents=client_for_short_documents,
+        client_for_long_documents=client_for_long_documents,
+    )
+
+    logging.info("Initializing Splitter...")
+    splitter = RecursiveSplitter(max_char=SPLITTER_MAX_CHAR, overlap=SPLITTER_OVERLAP)
+
+    logging.info("Initializing Embedder...")
+    embedder = NodeEmbedder(
+        client=embed_client,
+        model_name=OPENAI_EMBEDDING_MODEL,
+        embedding_name=EMBEDDING_NAME,
+    )
+
+    logging.info("Initializing Vectorstore...")
+    vectorstore = QdrantVectorstore(
+        host=QDRANT_HOST,
+        port=None,
+        api_key=QDRANT_API_KEY,
+    )
+
+    os.makedirs(WORKING_FOLDER_PATH, exist_ok=True)
+    return treebuilder, splitter, embedder, vectorstore
+```
+
+### 2.3. Vector Store Collection Creation
+
+Before ingesting data, we ensure the target collection exists in Qdrant. The `VectorConfig` specifies the embedding model's name and dimensions.
+
+```python
+def create_collection_if_not_exists(
+    vectorstore: QdrantVectorstore, collection_name: str
+):
+    """Creates the collection if it doesn't exist."""
+    logging.info(f"Creating collection '{collection_name}'...")
+    vectorstore.create_collection(
+        collection_name=collection_name,
+        vector_config=[
+            VectorConfig(
+                name=EMBEDDING_NAME,
+                dimensions=EMBEDDING_DIMENSIONS,
+            ),
+        ],
+    )
+    logging.info(f"Collection '{collection_name}' created successfully.")
+```
+
+### 2.4. Document Processing
+
+The `process_single_document` function handles the ingestion of individual documents. It saves the document's body to a temporary file* and then runs the ingestion pipeline on it. The `process_documents` function orchestrates this for all documents in the corpus, using `ThreadPoolExecutor` for parallel processing to speed up ingestion.
+
+\*The temporary files are not deleted in this code, remember to clean if you want.
+```python
+def process_single_document(
+    i: int, doc: dict, pipeline: IngestionPipeline, folder_path: str
+):
+    """Processes a single document: saves it and runs the pipeline."""
+    title = doc.get("title")
+    source = doc.get("source")
+    url = doc.get("url")
+    date = doc.get("date")
+    author = doc.get("author")
+    published_at = doc.get("published_at")
+    category = doc.get("category")
+
+    text = doc.get("body")
+    if not text:
+        logging.warning(
+            f"Skipping document {i + 1} ('{title}') due to missing 'body' field."
+        )
+        return title, False
+
+    file_path = os.path.join(folder_path, f"document_{i}.txt")
+    logging.info(f"Processing document {i + 1}: '{title}' -> {file_path}")
+    try:
+        with open(file_path, "w") as f:
+            f.write(text)
+        pipeline.run(
+            file_path=file_path,
+            metadata={
+                "document_name": title,
+                "file_path": file_path,
+                "source": source,
+                "url": url,
+                "date": date,
+                "author": author,
+                "published_at": published_at,
+                "category": category,
+            },
+        )
+        return title, True
+    except Exception as e:
+        logging.error(f"Error processing document {i + 1} ('{title}'): {e}")
+        return title, False
+
+
+def process_documents(
+    pipeline: IngestionPipeline, json_path: str, folder_path: str, max_workers: int = 10
+):
+    """Loads documents from a JSON file and runs them through the ingestion pipeline in parallel."""
+    logging.info(f"Loading documents from {json_path}...")
+    try:
+        with open(json_path, "r") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        logging.error(f"Error: Input JSON file not found at {json_path}")
+        return
+    except json.JSONDecodeError:
+        logging.error(f"Error: Could not decode JSON from {json_path}")
+        return
+
+    num_docs = len(data)
+    logging.info(
+        f"Found {num_docs} documents. Starting parallel ingestion with {max_workers} workers..."
+    )
+
+    futures = []
+    processed_count = 0
+    failed_count = 0
+    skipped_count = 0
+
+    os.makedirs(folder_path, exist_ok=True)
+
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        for i, doc in enumerate(data):
+            futures.append(
+                executor.submit(process_single_document, i, doc, pipeline, folder_path)
+            )
+
+        for future in as_completed(futures):
+            try:
+                title, success = future.result()
+                if success is None:
+                    skipped_count += 1
+                elif success:
+                    processed_count += 1
+                    logging.info(
+                        f"Successfully processed '{title}' ({processed_count}/{num_docs})"
+                    )
+                else:
+                    original_index = -1
+                    for idx, submitted_future in enumerate(futures):
+                        if submitted_future == future:
+                            original_index = idx
+                            break
+                    if original_index != -1 and not data[original_index].get("body"):
+                        skipped_count += 1
+                    else:
+                        failed_count += 1
+                        logging.warning(f"Failed or skipped processing for '{title}'")
+
+            except Exception as exc:
+                failed_count += 1
+                logging.error(f"An error occurred during processing: {exc}")
+
+    logging.info("Ingestion process completed.")
+    logging.info(
+        f"Summary: Processed={processed_count}, Failed={failed_count}, Skipped={skipped_count} out of {num_docs} documents."
+    )
+```
+
+### 2.5. Running the Ingestion Pipeline
+
+This block initializes the components, creates the Qdrant collection if it doesn't exist, configures the `IngestionPipeline` with the treebuilder, splitter, and embedder modules, and then starts the document processing.
+
+```python
+treebuilder, splitter, embedder, vectorstore = initialize_components()
+
+create_collection_if_not_exists(vectorstore, COLLECTION_NAME)
+
+logging.info("Configuring ingestion pipeline...")
+pipeline = IngestionPipeline(
+    modules=[
+        treebuilder,
+        splitter,
+        embedder,
+    ],
+    vector_store=vectorstore,
+    collection_name=COLLECTION_NAME,
+)
+
+process_documents(pipeline, CORPUS_PATH, WORKING_FOLDER_PATH)
+```
+
+## 3. Retrieve and Generate Answers
+
+After ingesting the corpus, the next phase is to build a RAG pipeline that can retrieve relevant chunks for a given query and then generate an answer based on these chunks.
+
+```python
+import tqdm
+from datapizza.core.models import PipelineComponent
+from datapizza.embedders import ClientEmbedder
+from datapizza.pipeline.retrieval_pipeline import DagPipeline
+from datapizza.prompt import ChatPromptTemplate
+from datapizza.rerankers.cohere_reranker import CohereReranker
+from datapizza.type import Chunk
+```
+
+### 3.1. Custom `ChunkTransformer`
+
+This custom pipeline component, `ChunkTransformer`, is used to reformat retrieved chunks before they are passed to the reranker and the generator. It constructs a string with the title, URL, and content of each chunk. This can help provide better context to downstream components.
+
+```python
+class ChunkTransformer(PipelineComponent):
+    def __init__(self):
+        pass
+
+    def __call__(self, chunks: list[Chunk]):
+        return [self.process_chunk(chunk) for chunk in chunks]
+
+    def process_chunk(self, chunk: Chunk):
+        stringified_chunk = f"""Title: {chunk.metadata.get("document_name")}
+Url: {chunk.metadata.get("url")}
+Content: {chunk.text}"""
+        return Chunk(
+            id=chunk.id,
+            text=stringified_chunk,
+            metadata=chunk.metadata,
+        )
+```
+
+### 3.2. Pipeline Components and Construction
+
+The `create_components` function initializes all modules needed for the retrieval and generation pipeline:
+
+*   `ClientEmbedder`: For embedding the input query.
+*   `QdrantVectorstore`: For retrieving chunks from the indexed corpus.
+*   `ChunkTransformer`: The custom component defined above.
+*   `CohereReranker`: For reranking the retrieved chunks to improve relevance.
+*   `ChatPromptTemplate`: For formatting the input to the generator LLM, including the retrieved context and user query.
+*   `OpenAIClient` (as generator): The LLM that generates the final answer.
+
+The `build_pipeline` function then assembles these components into a `DagPipeline`, defining the flow of data between modules.
+
+```python
+AZURE_COHERE_API_KEY = os.getenv("AZURE_COHERE_API_KEY")
+AZURE_COHERE_ENDPOINT = os.getenv("AZURE_COHERE_ENDPOINT")
+
+def create_components():
+    client_embedder = OpenAIClient(
+        model=OPENAI_EMBEDDING_MODEL,
+        api_key=OPENAI_API_KEY,
+    )
+    embedder = ClientEmbedder(
+        client=client_embedder,
+        model_name=OPENAI_EMBEDDING_MODEL,
+        embedding_name=EMBEDDING_NAME,
+    )
+    retriever = QdrantVectorstore(
+        host=QDRANT_HOST,
+        port=None,
+        api_key=QDRANT_API_KEY,
+    )
+    chunk_transfomer = ChunkTransformer()
+    reranker = CohereReranker(
+        api_key=AZURE_COHERE_API_KEY,
+        endpoint=AZURE_COHERE_ENDPOINT,
+        top_n=10,
+        threshold=0.1,
+    )
+    retrieval_prompt_template = """
+Here are the context documents:
+{% for chunk in chunks %}
+{{chunk.text}}
+{% endfor %}
+"""
+    template = ChatPromptTemplate(
+        user_prompt_template="{{user_prompt}}",
+        system_prompt_template="You are a helpful assistant. Try to answer user questions given the context",
+        retrieval_prompt_template=retrieval_prompt_template,
+    )
+    generator = OpenAIClient(
+        model="gpt-4o-mini",
+        api_key=os.getenv("OPENAI_API_KEY"),
+    )
+    return {
+        "embedder": embedder,
+        "retriever": retriever,
+        "chunk_transformer": chunk_transfomer,
+        "reranker": reranker,
+        "prompt_template": template,
+        "generator": generator,
+    }
+
+
+def build_pipeline():
+    pipeline = DagPipeline()
+    components = create_components()
+
+    pipeline.add_module("embedder", components["embedder"])
+    pipeline.add_module("retriever", components["retriever"])
+    pipeline.add_module("reranker", components["reranker"])
+    pipeline.add_module("prompt_template", components["prompt_template"])
+    pipeline.add_module("generator", components["generator"])
+    pipeline.add_module("chunk_transformer", components["chunk_transformer"])
+
+    pipeline.connect("embedder", "retriever", target_key="query_vector")
+    pipeline.connect("retriever", "chunk_transformer", target_key="chunks")
+    pipeline.connect("chunk_transformer", "reranker", target_key="documents")
+    pipeline.connect("reranker", "prompt_template", target_key="chunks")
+    pipeline.connect("prompt_template", "generator", target_key="memory")
+
+    return pipeline
+```
+
+### 3.3. Generating Results
+
+The `generate_results` function takes a data item (containing a query and ground truth answer) and the RAG pipeline, then runs the pipeline to get a predicted answer. The `process_data_item` function is a wrapper that builds a pipeline instance (important for parallel processing where each process needs its own pipeline instance) and calls `generate_results`. It formats the output including the query, ground truth answer, predicted answer, retrieved chunks, and ground truth chunks.
+
+The main script then uses `ThreadPoolExecutor` to process all items in the `golden_dataset` in parallel, collecting the results.
+
+```python
+def save_results(path: str, results: list[dict]):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(results, f)
+
+def generate_results(data: dict, pipeline: DagPipeline):
+    user_input = data["query"]
+
+    results = pipeline.run(
+        {
+            "embedder": {"text": user_input},
+            "retriever": {"collection_name": COLLECTION_NAME, "k": 10},
+            "reranker": {"query": user_input},
+            "prompt_template": {
+                "user_prompt": user_input,
+                "retrieval_query": user_input,
+            },
+            "generator": {
+                "input": None,
+                "system_prompt": "You are a helpful assistant. Try to answer user questions given the context. Use as few words as possible.",
+            },
+        }
+    )
+
+    logging.info(user_input)
+    logging.info("--------------------------------")
+    logging.info(f"GT: {data['answer']}")
+    logging.info("--------------------------------")
+    logging.info(f"Pred: {results['generator'].text}")
+    logging.info("--------------------------------")
+    return results
+
+def process_data_item(data_item: dict):
+    local_pipeline = build_pipeline()
+
+    try:
+        results = generate_results(data_item, local_pipeline)
+    except Exception as e:
+        logging.error(f"Error processing item {data_item.get('query', 'UNKNOWN')}: {e}")
+        return {
+            "query": data_item.get("query"),
+            "answer": data_item.get("answer"),
+            "prediction": f"Error: {e}",
+            "chunks": [],
+            "gt_chunks": [
+                {"title": x.get("title"), "fact": x.get("fact")}
+                for x in data_item.get("evidence_list", [])
+            ],
+            "error": str(e),
+        }
+
+    prediction = results.get("generator")
+    prediction_text = (
+        prediction.text if prediction else "Error: Generator result missing"
+    )
+
+    reranker_results = results.get("reranker", [])
+
+    return {
+        "query": data_item["query"],
+        "answer": data_item["answer"],
+        "prediction": prediction_text,
+        "chunks": [
+            {
+                "id": chunk.id,
+                "title": chunk.metadata.get("document_name", "N/A"),
+                "text": chunk.metadata.get("text", "N/A"), # This should be chunk.text after transformer
+            }
+            for chunk in reranker_results # Assuming reranker returns Chunk objects with metadata
+        ],
+        "gt_chunks": [
+            {"title": x["title"], "fact": x["fact"]} for x in data_item["evidence_list"]
+        ],
+    }
+
+# Main execution block for generating results
+results_list = []
+with ThreadPoolExecutor(max_workers=16) as executor:
+    futures = [
+        executor.submit(process_data_item, golden_dataset[i])
+        for i in range(len(golden_dataset))
+    ]
+    for future in tqdm.tqdm(
+        as_completed(futures), total=len(futures), desc="Processing queries"
+    ):
+        results_list.append(future.result())
+
+save_results(
+    path="./data/results/MultiHopRAG_TechCrunch_300_results.json",
+    results=results_list,
+)
+```
+For clarity in the `process_data_item` returned chunks:
+The `ChunkTransformer` sets `chunk.text` to the stringified version.   
+If `reranker_results` are these transformed `Chunk` objects, then `chunk.text` will be the transformed string.   
+The metadata like `document_name` is preserved.   
+The original text before transformation is in `chunk.metadata.get("text")` which is used in the eval.
+
+## 4. Evaluation using `datapizza-ai` metrics
+
+This is the core of the evaluation process, where we use the generated results and the golden dataset to calculate various metrics. These metrics help quantify the performance of both the retrieval and generation components of the RAG pipeline. This section directly implements concepts from the [RAG Evaluation Overview](./evaluation_overview.md).
+
+```python
+with open("./data/results/MultiHopRAG_TechCrunch_300_results.json", "r") as f:
+    results_list = json.load(f)
+
+embed_client = OpenAIClient(api_key=OPENAI_API_KEY, model=OPENAI_EMBEDDING_MODEL)
+vectorstore = QdrantVectorstore(
+    host=QDRANT_HOST,
+    port=None,
+    api_key=QDRANT_API_KEY,
+)
+
+from typing import Optional
+import numpy as np
+import pandas as pd
+from datapizza.clients.google_client import GoogleClient
+from datapizza.evaluation import metrics
+from pydantic import BaseModel
+```
+
+### 4.1. Defining "Relevance": Preparing Embeddings for Similarity Metrics
+
+As discussed in the [RAG Evaluation Overview](./evaluation_overview.md) under "Defining Relevance: Exact Match vs. Cosine Similarity", similarity-based metrics require embeddings for both retrieved and ground truth chunks.
+
+The `get_embeddings_retrieved_chunks` function fetches embeddings for the text of retrieved chunks. It does this by dumping all chunks and their vectors from the Qdrant collection and creating a mapping from text to embedding. This is an expensive operation and can be optimized if chunk IDs are consistently used and retrievable.
+The `get_embeddings_ground_truth_chunks` function generates embeddings for the ground truth texts on the fly using the `embed_client`.
+
+```python
+def get_embeddings_retrieved_chunks(
+    retrieved_chunk_texts: list[str],
+    vector_store: QdrantVectorstore,  # Expects an instance of QdrantVectorStore (or compatible)
+    collection_name: str,
+) -> list[Optional[list[float]]]:
+    """
+    Retrieves embeddings for a list of text chunks from a Qdrant collection.
+
+    This function dumps all chunks with their vectors from the specified collection,
+    maps their texts to their embeddings, and then looks up the embeddings for
+    the provided list of chunk texts.
+
+    Args:
+        retrieved_chunk_texts: A list of strings, where each string is the text
+                               of a chunk whose embedding is to be retrieved.
+        vector_store: An instance of a vector store client that has a
+                      `dump_collection` method (e.g., QdrantVectorStore).
+                      The `dump_collection` method should yield chunk-like objects
+                      that have `payload` (a dictionary) and `vector` attributes.
+        collection_name: The name of the collection in the vector store.
+        payload_text_key: The key in the chunk's payload dictionary that
+                          stores the text content. Defaults to "text".
+
+    Returns:
+        A list of embeddings corresponding to the retrieved_chunk_texts.
+        Each embedding is expected to be a list of floats.
+        If a text from retrieved_chunk_texts is not found in the collection
+        or if its corresponding chunk has no vector, None is placed at that
+        position in the returned list.
+    """
+
+    all_dumped_chunks = vector_store.dump_collection(
+        collection_name=collection_name,
+        with_vectors=True,  # Ensure vectors (embeddings) are fetched
+    )
+
+    text_to_embedding_map: dict[str, list[float]] = {}
+    for chunk in all_dumped_chunks:
+        if (
+            hasattr(chunk, "text")
+            and hasattr(chunk, "embeddings")
+            and chunk.embeddings is not None
+        ):
+            if chunk.text is not None:
+                text_to_embedding_map[chunk.text] = chunk.embeddings[0].vector
+
+    retrieved_embeddings: list[Optional[list[float]]] = []
+    for text_to_find in retrieved_chunk_texts:
+        embedding = text_to_embedding_map.get(text_to_find)
+        retrieved_embeddings.append(embedding)
+
+    return retrieved_embeddings
+
+def get_embeddings_ground_truth_chunks(ground_truth_texts, client_embedder):
+    embeddings = client_embedder.embed(ground_truth_texts)
+    return embeddings
+```
+
+
+### 4.2. Retrieval Evaluation Metrics
+
+These metrics assess how well the retriever found relevant information.
+
+#### 4.2.1. Exact Match Metrics
+These metrics consider a retrieved chunk relevant if its text exactly matches a ground truth chunk text.
+Refer to [Precision@k, Recall@k, F1-score@k, Hybrid Log-Rank Score (Exact Match)](./evaluation_overview.md#precisionk) in the overview.
+
+```python
+def calculate_exact_match_metrics(retrieved_chunk_texts, ground_truth_texts, k_values):
+    metrics_dict = {}
+    for k_val in k_values:
+        metrics_dict[f"precision_at_{k_val}_exact"] = metrics.precision_at_k_exact(
+            retrieved_chunks=retrieved_chunk_texts,
+            ground_truth_chunks=ground_truth_texts,
+            k=k_val,
+        )
+        metrics_dict[f"recall_at_{k_val}_exact"] = metrics.recall_at_k_exact(
+            retrieved_chunks=retrieved_chunk_texts,
+            ground_truth_chunks=ground_truth_texts,
+            k=k_val,
+        )
+        metrics_dict[f"f1_at_{k_val}_exact"] = metrics.f1_at_k_exact(
+            retrieved_chunks=retrieved_chunk_texts,
+            ground_truth_chunks=ground_truth_texts,
+            k=k_val,
+        )
+    metrics_dict["hybrid_log_rank_score_exact"] = metrics.hybrid_log_rank_score_exact(
+        retrieved_chunks=retrieved_chunk_texts,
+        ground_truth_chunks=ground_truth_texts,
+    )
+    return metrics_dict
+```
+
+#### 4.2.2. Lexical Overlap Metrics (BLEU & ROUGE)
+While BLEU and ROUGE are traditionally used for evaluating generated text (like translations or summaries), this script applies `corpus_bleu_score` and `corpus_rouge_scores` to compare the set of retrieved chunk texts against the set of ground truth chunk texts. This can provide a measure of lexical overlap at a corpus level.
+Refer to [BLEU Score](./evaluation_overview.md#bleu-score-bilingual-evaluation-understudy) and [ROUGE Score](./evaluation_overview.md#rouge-score-recall-oriented-understudy-for-gisting-evaluation) in the overview for their typical usage.
+
+```python
+def calculate_bleu_rouge_metrics(retrieved_chunk_texts, ground_truth_texts):
+    metrics_dict = {}
+    bleu_value = metrics.corpus_bleu_score(
+        retrieved_chunks=retrieved_chunk_texts, ground_truth_chunks=ground_truth_texts
+    )
+    metrics_dict["corpus_bleu"] = bleu_value
+
+    rouge_values = metrics.corpus_rouge_scores(
+        retrieved_chunks=retrieved_chunk_texts, ground_truth_chunks=ground_truth_texts
+    )
+    for rouge_type, scores_dict in rouge_values.items():
+        metrics_dict[f"corpus_{rouge_type}_precision"] = scores_dict["precision"]
+        metrics_dict[f"corpus_{rouge_type}_recall"] = scores_dict["recall"]
+        metrics_dict[f"corpus_{rouge_type}_fmeasure"] = scores_dict["fmeasure"]
+    return metrics_dict
+```
+
+#### 4.2.3. Similarity-Based Metrics
+These metrics use vector embeddings and cosine similarity to determine relevance, as explained in the [RAG Evaluation Overview](./evaluation_overview.md#defining-relevance-exact-match-vs-cosine-similarity). A retrieved chunk is relevant if its embedding is semantically similar to a ground truth chunk's embedding above a certain `similarity_threshold`.
+Refer to [Precision@k, Recall@k, F1-score@k, Hybrid Log-Rank Score (Similarity-based)](./evaluation_overview.md#precisionk) in the overview.
+
+```python
+def calculate_similarity_based_metrics(
+    retrieved_chunk_embeddings: list[np.ndarray],
+    ground_truth_embeddings: list[np.ndarray],
+    k_values: list[int],
+    similarity_threshold: float = 0.8,
+    hybrid_log_rank_gamma: float = 1.0,
+    hybrid_log_rank_alpha: float = 0.5,
+):
+    metrics_dict = {}
+    if not retrieved_chunk_embeddings or not ground_truth_embeddings:
+        for k_val in k_values:
+            metrics_dict[f"precision_at_{k_val}_similarity"] = None
+            metrics_dict[f"recall_at_{k_val}_similarity"] = None
+            metrics_dict[f"f1_at_{k_val}_similarity"] = None
+        metrics_dict["hybrid_log_rank_score_similarity"] = None
+        return metrics_dict
+
+    for k_val in k_values:
+        try:
+            metrics_dict[f"precision_at_{k_val}_similarity"] = (
+                metrics.precision_at_k_similarity(
+                    retrieved_embeddings=retrieved_chunk_embeddings,
+                    ground_truth_embeddings=ground_truth_embeddings,
+                    k=k_val,
+                    similarity_threshold=similarity_threshold,
+                )
+            )
+        except Exception as e:
+            logging.error(f"Error calculating precision_at_{k_val}_similarity: {e}")
+            metrics_dict[f"precision_at_{k_val}_similarity"] = None
+        # Similar try-except blocks for recall and F1
+        try:
+            metrics_dict[f"recall_at_{k_val}_similarity"] = (
+                metrics.recall_at_k_similarity(
+                    retrieved_embeddings=retrieved_chunk_embeddings,
+                    ground_truth_embeddings=ground_truth_embeddings,
+                    k=k_val,
+                    similarity_threshold=similarity_threshold,
+                )
+            )
+        except Exception as e:
+            logging.error(f"Error calculating recall_at_{k_val}_similarity: {e}")
+            metrics_dict[f"recall_at_{k_val}_similarity"] = None
+
+        try:
+            metrics_dict[f"f1_at_{k_val}_similarity"] = metrics.f1_at_k_similarity(
+                retrieved_embeddings=retrieved_chunk_embeddings,
+                ground_truth_embeddings=ground_truth_embeddings,
+                k=k_val,
+                similarity_threshold=similarity_threshold,
+            )
+        except Exception as e:
+            logging.error(f"Error calculating f1_at_{k_val}_similarity: {e}")
+            metrics_dict[f"f1_at_{k_val}_similarity"] = None
+            
+    try:
+        metrics_dict["hybrid_log_rank_score_similarity"] = (
+            metrics.hybrid_log_rank_score_similarity(
+                retrieved_embeddings=retrieved_chunk_embeddings,
+                ground_truth_embeddings=ground_truth_embeddings,
+                similarity_threshold=similarity_threshold,
+                gamma=hybrid_log_rank_gamma,
+                alpha=hybrid_log_rank_alpha,
+            )
+        )
+    except Exception as e:
+        logging.error(f"Error calculating hybrid_log_rank_score_similarity: {e}")
+        metrics_dict["hybrid_log_rank_score_similarity"] = None
+    return metrics_dict
+```
+
+### 4.3. Generation Evaluation Metrics
+
+These metrics assess the quality of the answer generated by the LLM.
+
+#### 4.3.1. LLM-as-Judge
+This approach uses another powerful LLM (the "judge") to evaluate the generated answer's quality against the ground truth answer and the original query. The script defines a `MatchingResult` Pydantic model for the judge's structured output.
+Refer to [LLM-as-judge](./evaluation_overview.md#llm-as-judge) in the overview.
+
+```python
+def calculate_answer_generation_metrics(
+    query, predicted_answer, ground_truth_answer, client_judge
+):
+    class MatchingResult(BaseModel):
+        is_matching: bool
+        # reasoning: str | None = None # Optional
+
+    judge_system_prompt = """You are an AI assistant acting as an impartial judge.
+    Your task is to determine if the 'PREDICTION' accurately and satisfactorily answers the 'ORIGINAL QUERY', considering the provided 'ANSWER' as a reference.
+    Respond with a JSON object containing two keys:
+    1.  `is_matching`: a boolean value (true if the prediction matches, false otherwise).
+    2.  `reasoning`: a brief explanation for your decision, especially if it's not a match.
+
+    Focus on semantic similarity and factual correctness. Minor phrasing differences are acceptable if the meaning is preserved.
+    If the prediction is too vague, incomplete, or factually incorrect compared to the answer and query, it is not matching.
+    """
+
+    judge_input_prompt = f"""ORIGINAL QUERY:
+{query}
+
+GROUND TRUTH ANSWER:
+{ground_truth_answer}
+
+PREDICTION:
+{predicted_answer}"""
+
+    try:
+        client_response = client_judge.structured_response(
+            input=judge_input_prompt,
+            output_cls=MatchingResult,
+            system_prompt=judge_system_prompt,
+        )
+        matching_data = client_response.structured_data[0]
+        return int(matching_data.is_matching)
+    except Exception as e:
+        logging.error(f"Error calculating answer generation metrics: {e}")
+        return 0 # Default to not matching on error
+```
+
+### 4.4. Running the Evaluation Loop
+
+This is the main loop where metrics are calculated for each item in `results_list`.
+It first prepares global sets of retrieved and ground truth chunk texts and their embeddings to avoid redundant computations. Then, it iterates through each evaluated query, extracts the necessary data (retrieved chunks, ground truth chunks, predicted answer, etc.), and calls the respective metric calculation functions.
+
+```python
+# Main evaluation process
+all_item_metrics = []
+K_VALUES = [1, 3, 5, 10]
+
+# Prepare embeddings for all unique chunks once
+all_retrieved_chunk_texts_set = set()
+for item in results_list:
+    for chunk_info in item.get("chunks", []):
+        # The script stores retrieved chunk texts under 'text' key inside 'chunks' list of dicts.
+        # Example: item['chunks'] = [{'id': ..., 'title': ..., 'text': 'actual chunk text from reranker'}]
+        if chunk_info.get("text"): # Ensure text is not None or empty
+             all_retrieved_chunk_texts_set.add(chunk_info.get("text"))
+
+all_ground_truth_texts_set = set()
+for item in results_list:
+    for gt_chunk in item.get("gt_chunks", []):
+        # Ground truth facts are stored under 'fact' key
+        if gt_chunk.get("fact"): # Ensure fact is not None or empty
+            all_ground_truth_texts_set.add(gt_chunk.get("fact"))
+
+# Convert sets to lists for functions expecting lists
+list_all_retrieved_chunk_texts = list(all_retrieved_chunk_texts_set)
+list_all_ground_truth_texts = list(all_ground_truth_texts_set)
+
+# Fetch all retrieved chunks embeddings
+# Ensure that the 'text' field used to build list_all_retrieved_chunk_texts is the same text
+# that get_embeddings_retrieved_chunks expects to find in the vector store dump.
+all_retrieved_chunk_embeddings_list = get_embeddings_retrieved_chunks(
+    list_all_retrieved_chunk_texts, vectorstore, COLLECTION_NAME
+)
+# Compute all ground truth chunks embeddings
+all_ground_truth_embeddings_list = get_embeddings_ground_truth_chunks(
+    list_all_ground_truth_texts, embed_client
+)
+
+# Reorganize into dictionaries for quick lookup: text -> embedding
+retrieved_chunks_emb_dict = {
+    text: emb
+    for text, emb in zip(list_all_retrieved_chunk_texts, all_retrieved_chunk_embeddings_list)
+    if emb is not None # Only include if embedding was found
+}
+ground_truth_emb_dict = {
+    text: emb
+    for text, emb in zip(list_all_ground_truth_texts, all_ground_truth_embeddings_list)
+    if emb is not None
+}
+
+client_judge = GoogleClient(
+    api_key=GOOGLE_API_KEY,
+    model="gemini-2.5-flash-preview-04-17",
+)
+
+logging.info("Starting evaluation of each item...")
+
+queries_for_gen_eval = []
+ground_truth_answers_for_gen_eval = []
+predicted_answers_for_gen_eval = []
+
+for i, item in enumerate(results_list):
+    if i % 20 == 0 and i > 0:
+        logging.info(f"  Processed {i}/{len(results_list)} items for retrieval metrics...")
+
+    # For retrieval metrics:
+    # Extracted from item['chunks'] which are the reranked chunks.
+    retrieved_chunk_texts_for_item = [
+        chunk.get("text", "") for chunk in item.get("chunks", []) if chunk.get("text")
+    ]
+    retrieved_chunk_embeddings_for_item = [
+        retrieved_chunks_emb_dict.get(text) for text in retrieved_chunk_texts_for_item if retrieved_chunks_emb_dict.get(text) is not None
+    ]
+    
+    # Ground truth texts (facts) for retrieval
+    ground_truth_texts_for_item = []
+    if item.get("gt_chunks") and isinstance(item["gt_chunks"], list):
+        ground_truth_texts_for_item = [
+            gt_chunk.get("fact", "")
+            for gt_chunk in item["gt_chunks"]
+            if isinstance(gt_chunk, dict) and gt_chunk.get("fact")
+        ]
+    ground_truth_embeddings_for_item = [
+        ground_truth_emb_dict.get(text) for text in ground_truth_texts_for_item if ground_truth_emb_dict.get(text) is not None
+    ]
+
+    current_metrics = {"query_id": i, "query": item.get("query", "N/A")}
+
+    exact_metrics = calculate_exact_match_metrics(
+        retrieved_chunk_texts_for_item, ground_truth_texts_for_item, K_VALUES
+    )
+    current_metrics.update(exact_metrics)
+
+    bleu_rouge_metrics = calculate_bleu_rouge_metrics(
+        retrieved_chunk_texts, ground_truth_texts
+    )
+    current_metrics.update(bleu_rouge_metrics)
+
+    similarity_metrics = calculate_similarity_based_metrics(
+        retrieved_chunk_embeddings_for_item, ground_truth_embeddings_for_item, K_VALUES,
+        similarity_threshold=0.6
+    )
+    current_metrics.update(similarity_metrics)
+    
+    # Store data for batch generation metric calculation
+    queries_for_gen_eval.append(item.get("query", ""))
+    ground_truth_answers_for_gen_eval.append(item.get("answer", ""))
+    predicted_answers_for_gen_eval.append(item.get("prediction", ""))
+
+    all_item_metrics.append(current_metrics)
+
+# Calculate answer generation metrics in parallel
+def process_answer_metrics_for_item(query_pred_gt_tuple):
+    q, p, g = query_pred_gt_tuple
+    return calculate_answer_generation_metrics(q, p, g, client_judge)
+
+logging.info("Calculating answer generation metrics...")
+with ThreadPoolExecutor(max_workers=20) as executor: # As per script
+    answer_generation_metric_results = list(
+        tqdm.tqdm(
+            executor.map(
+                process_answer_metrics_for_item,
+                zip(queries_for_gen_eval, predicted_answers_for_gen_eval, ground_truth_answers_for_gen_eval),
+            ),
+            total=len(queries_for_gen_eval),
+            desc="Evaluating generated answers"
+        )
+    )
+
+# Add generation metrics to each item's metrics
+for i, item_metrics_dict in enumerate(all_item_metrics):
+    item_metrics_dict["llm_as_judge_answer_metrics"] = answer_generation_metric_results[i]
+
+logging.info("
+Evaluation processing complete.")
+# `all_item_metrics` now contains all calculated metrics for each query.
+```
+
+### 4.5. Visualizing Results
+
+The `visualize_results` function takes the list of all item metrics and K values to generate and log summary statistics and plots. It uses `pandas` for data manipulation and `matplotlib`/`seaborn` for plotting.
+
+Key visualizations include:
+
+*   A table of summary statistics (mean, median, min, max, std, count, missing_count) for all numeric metrics.
+*   A bar chart of average scores for evaluation metrics.
+*   Box plots showing the distribution of key metrics (e.g., precision@k, recall@k for different k).
+
+This function is extensive and primarily focuses on presentation. Below is its definition. To see the plots, you would typically run the `plt.show()` commands (commented out in the original script's logging messages) in a Jupyter environment.
+
+```python
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Ensure logging and os are imported if not already:
+# import logging
+# import os
+# import numpy as np # for numeric_cols selection
+# import pandas as pd # for DataFrame
+
+def visualize_results(all_item_metrics: list[dict], k_values: list[int]):
+    if not all_item_metrics:
+        logging.info("🚫 No evaluation data was provided. Skipping visualization.")
+        return
+
+    try:
+        df_results = pd.DataFrame(all_item_metrics)
+    except Exception as e:
+        logging.error(f"❌ Error creating DataFrame from all_item_metrics: {e}")
+        return
+
+    pd.set_option("display.max_columns", None)
+    pd.set_option("display.width", 150)
+    pd.set_option("display.float_format", "{:.4f}".format)
+
+    logging.info("
+📊======= Overall Evaluation Summary =======📊")
+    numeric_cols = df_results.select_dtypes(include=np.number).columns
+
+    if not numeric_cols.empty:
+        summary_stats = (
+            df_results[numeric_cols]
+            .agg(["mean", "median", "min", "max", "std", "count"])
+            .transpose()
+        )
+        summary_stats["missing_count"] = len(df_results) - summary_stats["count"]
+        logging.info("
+📋 Summary Statistics for Numeric Metrics:")
+        try:
+            logging.info(f"
+{summary_stats.to_string()}")
+        except Exception as e:
+            logging.error(f"Error logging.infoing summary_stats: {e}")
+
+        plt.style.use("seaborn-v0_8-whitegrid")
+        mean_metrics = df_results[numeric_cols].mean(skipna=True).dropna()
+        mean_metrics_to_plot = mean_metrics.drop("query_id", errors="ignore")
+
+        if not mean_metrics_to_plot.empty:
+            plt.figure(figsize=(15, 8))
+            colors = sns.color_palette("viridis", len(mean_metrics_to_plot))
+            bars = mean_metrics_to_plot.sort_values(ascending=False).plot(
+                kind="bar", color=colors
+            )
+            plt.title("Average Scores for Evaluation Metrics", fontsize=18, fontweight="bold")
+            plt.ylabel("Average Score", fontsize=14)
+            plt.xlabel("Metric", fontsize=14)
+            plt.xticks(rotation=45, ha="right", fontsize=10)
+            plt.yticks(fontsize=10)
+            plt.grid(axis="y", linestyle="--", alpha=0.7)
+            for bar in bars.patches:
+                bars.text(
+                    bar.get_x() + bar.get_width() / 2,
+                    bar.get_height() + 0.01,
+                    f"{bar.get_height():.3f}",
+                    ha="center", va="bottom", fontsize=9,
+                )
+            plt.tight_layout()
+            logging.info("
+📈 [Plot Code: Average Metrics Bar Chart - Copy and run in a new cell to display `plt.show()`]")
+        else:
+            logging.info("
+⚠️ No numeric metrics with non-NaN mean values to plot.")
+
+        key_metrics_for_boxplot = []
+        for k in k_values:
+            key_metrics_for_boxplot.extend([f"precision_at_{k}_exact", f"recall_at_{k}_exact", f"f1_at_{k}_exact"])
+            key_metrics_for_boxplot.extend([f"precision_at_{k}_similarity", f"recall_at_{k}_similarity", f"f1_at_{k}_similarity"]) # Added similarity
+
+        if "hybrid_log_rank_score_exact" in numeric_cols: key_metrics_for_boxplot.append("hybrid_log_rank_score_exact")
+        if "hybrid_log_rank_score_similarity" in numeric_cols: key_metrics_for_boxplot.append("hybrid_log_rank_score_similarity") # Added similarity
+        if "llm_as_judge_answer_metrics" in numeric_cols: key_metrics_for_boxplot.append("llm_as_judge_answer_metrics") # Added judge metric
+
+        plot_metrics = [m for m in key_metrics_for_boxplot if m in df_results.columns and pd.api.types.is_numeric_dtype(df_results[m])]
+        plot_metrics_valid = [metric for metric in plot_metrics if not df_results[metric].isnull().all()]
+
+        if plot_metrics_valid:
+            plt.figure(figsize=(16, max(10, len(plot_metrics_valid) * 0.6)))
+            ax_box = plt.gca()
+            sns.boxplot(data=df_results[plot_metrics_valid], orient="h", palette="pastel", ax=ax_box)
+            ax_box.set_title("Distribution of Key Evaluation Metrics", fontsize=18, fontweight="bold")
+            ax_box.set_xlabel("Score", fontsize=14); ax_box.set_ylabel("Metric", fontsize=14)
+            ax_box.tick_params(axis='both', labelsize=10); ax_box.grid(axis="x", linestyle="--", alpha=0.7)
+            plt.tight_layout()
+            logging.info("
+📈 [Plot Code: Key Metric Distributions (Box Plots) - Copy and run in a new cell to display `plt.show()`]")
+        else:
+            logging.info("
+⚠️ No key metrics available or valid for box plot distribution.")
+    else:
+        logging.info("
+⚠️ No numeric columns found to generate statistics or plots.")
+
+    logging.info("
+📄======= Detailed Results (First 5 Queries) =======📄")
+    try:
+        logging.info(f"
+{df_results.head(5).to_string()}")
+    except Exception as e:
+        logging.error(f"Error logging.infoing detailed results head: {e}")
+    
+    output_csv_path = "./data/results/evaluation_metrics_detailed.csv" # From script
+    # Example of saving (ensure directory exists):
+    # output_dir = os.path.dirname(output_csv_path)
+    # if output_dir and not os.path.exists(output_dir): os.makedirs(output_dir, exist_ok=True)
+    # df_results.to_csv(output_csv_path, index=False)
+    # logging.info(f"
+💾 Detailed results optionally saved to: {output_csv_path}")
+
+    logging.info("
+💡======= Important Notes & Next Steps =======💡")
+    # ... (logging messages from script) ...
+```
+
+And finally, call the visualization:
+```python
+# Visualize the results
+visualize_results(all_item_metrics, K_VALUES)
+```
+
+## 5. Conclusion
+
+This cookbook has walked through a comprehensive RAG evaluation pipeline, from data ingestion to metric calculation and visualization. By implementing the functions and processes described, you can:
+
+1.  **Prepare your data**: Load and process a corpus and a golden dataset.
+2.  **Build RAG pipelines**: Construct ingestion and retrieval/generation pipelines using components from the `datapizza-ai` library.
+3.  **Evaluate Retrieval Performance**: Calculate exact match, lexical overlap (BLEU/ROUGE on chunks), and similarity-based metrics (Precision@k, Recall@k, F1@k, Hybrid Log-Rank Score) to assess the quality of retrieved context. These directly relate to the metrics discussed in the [Retrieval Evaluation Metrics section of the overview](./evaluation_overview.md#retrieval-evaluation-metrics).
+4.  **Evaluate Generation Quality**: Use LLM-as-judge to assess the relevance and accuracy of generated answers, as detailed in the [Generation Evaluation Metrics section](./evaluation_overview.md#generation-evaluation-metrics).
+5.  **Analyze Results**: Use visualizations and summary statistics to understand your RAG system's strengths and weaknesses.
+
+Remember that building a robust "Golden Dataset" as described in the [evaluation overview](./evaluation_overview.md#building-a-golden-dataset) is paramount for meaningful evaluation. The choice of metrics should align with your specific application's requirements. This cookbook provides a practical template that you can adapt and extend for your own RAG evaluation tasks.
+# Metrics
+
+This document outlines the evaluation metrics available for assessing the performance of Retrieval Augmented Generation (RAG) systems, particularly focusing on the retrieval and generation components. The implementations can be found in `datapizza/evaluation/metrics.py`.
+
+## Retrieval Evaluation Metrics
+
+These metrics assess the quality of the retrieved context. They typically compare a list of retrieved chunks (or their embeddings) against a "golden" set of ground truth relevant chunks.
+
+### Defining Relevance: Exact Match vs. Cosine Similarity
+
+At the core of retrieval evaluation is determining whether a retrieved chunk is "relevant" when compared to a ground truth chunk. Two primary methods are employed:
+
+*   **Exact Match**:
+    *   **Concept**: This method considers a retrieved chunk relevant if it is an exact string match to one of the ground truth chunks.
+    *   **When to use**: Exact match is suitable when the retrieved information must be precisely identical to the source. This is often the case for retrieving identifiers, codes, specific terminologies, or when the phrasing itself is critical and variations are not acceptable. It's a stringent measure that ensures verbatim retrieval.
+
+*   **Cosine Similarity (Similarity-based)**:
+    *   **Concept**: This method determines relevance based on the semantic similarity between chunks. First, text chunks are converted into numerical vector representations (embeddings). Then, the cosine similarity between the embedding of a retrieved chunk and the embeddings of ground truth chunks is calculated. If this similarity score exceeds a predefined `similarity_threshold` (typically between 0 and 1), the retrieved chunk is considered relevant. A higher threshold demands greater similarity.
+    *   **When to use**: Cosine similarity is preferred when the meaning or semantic content is more important than the exact wording. This is useful for tasks where paraphrasing is common, synonyms are expected, or the goal is to retrieve conceptually similar information even if the surface form differs. It allows for more flexibility in matching relevant content that might be expressed in various ways.
+
+The choice between exact match and cosine similarity depends on the specific requirements of your RAG application and the nature of the data you are working with.
+
+### Precision@k
+
+Precision at k (P@k) measures the proportion of the top `k` retrieved items that are relevant. A higher P@k indicates that the items ranked highly by the retriever are indeed useful.
+
+It is calculated as:
+\[ P@k = \frac{\text{Number of relevant items in top k}}{\text{k}} \]
+
+Relevance can be determined using either exact match or cosine similarity. The corresponding functions are:
+
+```python
+def precision_at_k_exact(
+    retrieved_chunks: list[str],
+    ground_truth_chunks: list[str],
+    k: int
+) -> float:
+
+def precision_at_k_similarity(
+    retrieved_embeddings: list[np.ndarray],
+    ground_truth_embeddings: list[np.ndarray],
+    k: int,
+    similarity_threshold: float = 0.8,
+) -> float:
+```
+
+### Recall@k
+
+Recall at k (R@k) measures the proportion of all truly relevant items that are found within the top `k` retrieved items. A higher R@k indicates that the retriever is successful in finding most of the relevant information.
+
+It is calculated as:
+\[ R@k = \frac{\text{Number of relevant items in top k}}{\text{Total number of relevant items}} \]
+
+Relevance can be determined using either exact match or cosine similarity. The corresponding functions are:
+
+```python
+def recall_at_k_exact(
+    retrieved_chunks: list[str],
+    ground_truth_chunks: list[str],
+    k: int
+) -> float:
+
+def recall_at_k_similarity(
+    retrieved_embeddings: list[np.ndarray],
+    ground_truth_embeddings: list[np.ndarray],
+    k: int,
+    similarity_threshold: float = 0.8,
+) -> float:
+```
+
+### F1-score@k
+
+The F1-score at k (F1@k) is the harmonic mean of Precision@k and Recall@k. It provides a single score that balances both precision and recall, useful when you want a combined measure of retrieval performance.
+
+It is calculated as:
+\[ F1@k = 2 \times \frac{P@k \times R@k}{P@k + R@k} \]
+
+Relevance can be determined using either exact match or cosine similarity. The corresponding functions are:
+
+```python
+def f1_at_k_exact(
+    retrieved_chunks: list[str],
+    ground_truth_chunks: list[str],
+    k: int
+) -> float:
+
+def f1_at_k_similarity(
+    retrieved_embeddings: list[np.ndarray],
+    ground_truth_embeddings: list[np.ndarray],
+    k: int,
+    similarity_threshold: float = 0.8,
+) -> float:
+```
+
+### Hybrid Log-Rank Score
+
+This metric provides a more nuanced evaluation by combining recall with a rank-aware scoring component. It rewards systems that not only retrieve relevant items but also place them at higher ranks. The rank-based component uses a logarithmic scoring function (`log_rank_score`) which gives higher scores to items ranked closer to the top.
+
+The score is a weighted average of recall and rank quality:
+\[ \text{Hybrid Score} = \alpha \times \text{Recall} + (1 - \alpha) \times \text{Rank Quality} \]
+where `alpha` controls the trade-off, and `gamma` in the `log_rank_score` function controls the steepness of the logarithmic curve for rank scoring.
+
+Relevance for the recall component can be determined using either exact match or cosine similarity. The corresponding functions are:
+
+```python
+def hybrid_log_rank_score_exact(
+    retrieved_chunks: list[str],
+    ground_truth_chunks: list[str],
+    gamma: float = 1.0,
+    alpha: float = 0.5,
+) -> float:
+
+def hybrid_log_rank_score_similarity(
+    retrieved_embeddings: list[np.ndarray],
+    ground_truth_embeddings: list[np.ndarray],
+    similarity_threshold: float = 0.8,
+    gamma: float = 1.0,
+    alpha: float = 0.5,
+) -> float:
+```
+
+### BLEU Score (Bilingual Evaluation Understudy)
+
+BLEU measures the similarity between a machine-generated text (hypothesis) and one or more high-quality reference texts. It counts matching n-grams (contiguous sequences of n words) between the hypothesis and references, penalizing for brevity. While originally for machine translation, it's adapted for other text generation tasks. Scores are typically between 0 and 1 (or 0-100, here scaled to 0-1).
+
+```python
+def bleu_score(
+    retrieved_chunk: str,  # Intended to be the generated text
+    ground_truth_chunks: list[str] # List of reference texts
+) -> float:
+```
+*Note: The parameter `retrieved_chunk` here refers to the generated text to be evaluated, and `ground_truth_chunks` are the reference texts.*
+
+### ROUGE Score (Recall-Oriented Understudy for Gisting Evaluation)
+
+ROUGE is a set of metrics used for evaluating automatic summarization and machine translation. It works by comparing an automatically produced summary or translation against a set of reference summaries (typically human-produced).
+
+Key ROUGE variants include:
+
+-   **ROUGE-N**: Measures overlap of n-grams. `ROUGE-1` refers to unigram overlap, `ROUGE-2` to bigram overlap.
+-   **ROUGE-L**: Measures longest common subsequence (LCS) based statistics.
+
+The implementation returns F1-scores for ROUGE-1, ROUGE-2, and ROUGE-L.
+
+```python
+def rouge_score(
+    retrieved_chunk: str, # Intended to be the generated text
+    ground_truth_chunk: str # A single reference text
+) -> dict: # Returns {"rouge1": ..., "rouge2": ..., "rougeL": ...}
+```
+*Note: Similar to BLEU, `retrieved_chunk` refers to the generated text, and `ground_truth_chunk` is the reference text.*
+
+## Generation Evaluation Metrics
+
+These metrics assess the quality of the text generated by the language model, typically an answer or a summary, based on the retrieved context.
+
+### LLM-as-judge
+
+**Concept**:
+LLM-as-judge is an evaluation technique where a separate, often more powerful, Language Model (the "judge" LLM) is used to assess the quality of the output generated by the system under evaluation. The judge LLM is given a prompt that includes the input query, the generated response, and sometimes reference answers or specific criteria. It then outputs a score or a qualitative assessment based on these inputs.
+
+**Why and When to Use**:
+This technique is particularly useful for evaluating aspects of generation that are subjective and difficult to capture with traditional automated metrics. These aspects can include:
+
+*   **Coherence and Readability**: How well-written and easy to understand is the generated text?
+*   **Relevance**: How relevant is the answer to the input query?
+*   **Helpfulness and Instructiveness**: How well does the answer satisfy the user's intent?
+*   **Harmlessness**: Does the output avoid generating biased, offensive, or unsafe content?
+*   **Factual Accuracy**: While LLMs can hallucinate, a judge LLM can sometimes cross-check facts if provided with context or if it has strong internal knowledge.
+
+LLM-as-judge offers a scalable alternative to human evaluation, which can be time-consuming and costly. It's beneficial when you need nuanced feedback on generation quality, especially for open-ended tasks where defining precise ground truth is challenging. However, it's important to be aware that judge LLMs can also have biases and their judgments might not always align perfectly with human evaluators. Careful prompt engineering for the judge LLM is crucial for obtaining reliable results.
+
+**Example Implementation**:
+
+The following example demonstrates how to use a Google Gemini model as a judge to determine if a predicted answer matches a given answer for a specific query.
+
+```python
+import os
+from pydantic import BaseModel
+from datapizza.clients.google_client import GoogleClient
+
+# Initialize the GoogleClient
+try:
+    client_judge = GoogleClient(
+        api_key=os.getenv("GOOGLE_API_KEY"),
+        model="gemini-2.5-flash-preview-04-17",
+    )
+except ValueError as e:
+    print(f"Error initializing GoogleClient: {e}")
+    print("Please ensure GOOGLE_API_KEY is set or Vertex AI parameters are correctly configured.")
+    exit()
+
+
+class MatchingResult(BaseModel):
+    is_matching: bool
+    # Optionally, add a field for the judge's reasoning
+    # reasoning: str | None = None
+
+# Sample data
+data = [
+    {"query": "What is the capital of France?", "answer": "Paris", "prediction": "Paris is the capital of France."},
+    {"query": "What is 2+2?", "answer": "4", "prediction": "The result is three."},
+    {"query": "Explain black holes.", "answer": "A black hole is a region of spacetime where gravity is so strong that nothing, including light and other electromagnetic waves, has enough energy to escape its event horizon.", "prediction": "Black holes are mysterious space objects."},
+]
+
+# System prompt for the judge LLM to guide its evaluation
+# This is crucial for getting consistent and accurate judgments.
+judge_system_prompt = """You are an AI assistant acting as an impartial judge.
+Your task is to determine if the 'PREDICTION' accurately and satisfactorily answers the 'ORIGINAL QUERY', considering the provided 'ANSWER' as a reference.
+Respond with a JSON object containing two keys:
+1.  `is_matching`: a boolean value (true if the prediction matches, false otherwise).
+2.  `reasoning`: a brief explanation for your decision, especially if it's not a match.
+
+Focus on semantic similarity and factual correctness. Minor phrasing differences are acceptable if the meaning is preserved.
+If the prediction is too vague, incomplete, or factually incorrect compared to the answer and query, it is not matching.
+"""
+
+for item in data:
+    # Construct the input prompt for the judge LLM
+    judge_input_prompt = f"""ORIGINAL QUERY:
+{item['query']}
+
+ANSWER:
+{item['answer']}
+
+PREDICTION:
+{item['prediction']}"""
+
+    try:
+        # The `structured_response` method in GoogleClient is designed to return a Pydantic model.
+        # It internally handles prompting the LLM to output JSON matching the Pydantic model's schema.
+        client_response = client_judge.structured_response(
+            input=judge_input_prompt,
+            output_cls=MatchingResult,
+            system_prompt=judge_system_prompt, # Pass the detailed system prompt
+            # temperature=0.2 # Lower temperature for more deterministic judging
+        )
+        
+        # The structured_data will be a list of Pydantic model instances.
+        matching_data = client_response.structure_data[0] # Accessing the Pydantic model instance
+        item["is_matching"] = matching_data.is_matching
+        # item["reasoning"] = matching_data.reasoning # If you added reasoning to MatchingResult
+        print(f"Query: {item['query']}")
+        print(f"  Prediction: {item['prediction']}")
+        print(f"  Is matching: {item['is_matching']}")
+        # print(f"  Reasoning: {item.get('reasoning', 'N/A')}")
+
+    except Exception as e:
+        item["is_matching"] = False # Default on error
+        # item["reasoning"] = f"Error during LLM call: {e!s}"
+        print(f"Error processing item for query '{item['query']}': {e}")
+        print(f"  Is matching: {item['is_matching']}")
+```
+
+# Building a Golden Dataset
+
+Creating a high-quality "golden" dataset is fundamental for robust RAG evaluation. This dataset consists of queries paired with ideal outcomes for both retrieval and generation stages.
+
+## Retrieval Ground Truth
+
+For retrieval, the goal is to define, for each sample query, which document chunks are considered relevant.
+
+**Ideal Format**:
+The most effective ground truth for retrieval typically involves:
+
+*   A list of **precise text spans** that are relevant to the query.
+*   These spans can be represented as:
+    *   The **exact string content** of the relevant chunk.
+    *   Alternatively, a pointer to the chunk's location, such as `filename`, `start_char_offset`, and `end_char_offset`. This is particularly useful for large documents or when context around the chunk is important or when the same string may appear on multiple documents.
+
+**Key Insights & Considerations**:
+
+*   **Chunk Granularity**:
+    *   A critical decision is the size of the ground truth chunks. Should they be individual sentences, paragraphs, or fixed-size blocks of text?
+    *   **Alignment with System**: Ideally, the granularity of your ground truth chunks should align with how your RAG system chunks and retrieves documents. This makes comparisons more direct.
+    *   **Atomic vs. Contextual**: Smaller, more atomic chunks can be good for evaluating precision (i.e., did the system find the exact piece of information?). Larger chunks might provide more context but could dilute the signal if only a small part of the chunk is truly relevant.
+    *   **Practical Approach**: Often, sentence-to-paragraph level granularity strikes a good balance.
+*   **Number of Relevant Chunks**: Some queries may have a single, definitive relevant chunk, while others might have multiple relevant pieces of information scattered across different chunks. Your golden dataset should reflect this variability.
+*   **Metadata of Queries**: Annotate queries features (e.g. the source of the query). This way you can subset dataset, in this way it will be representative of what your RAG system will encounter. This could include real user logs, expert-crafted questions, or even synthetically generated queries designed to test specific retrieval challenges.
+
+## Generation Ground Truth
+
+For generation, the goal is to define, for each sample query (and ideally, its corresponding golden retrieved context), what constitutes a high-quality generated response.
+
+**Ideal Format**:
+
+*   **Human-Generated Responses**: The gold standard for generation ground truth is responses written or reviewed by humans. These capture nuance, correctness, and desired style better than any automated method.
+*   **Multiple References**: For a single query, having multiple valid human-generated reference answers can be highly beneficial. This acknowledges that there can be several good ways to answer a question.
+*   **Negative References**: Including examples of incorrect or inadequate responses is equally important. These negative references help train evaluation models to recognize what constitutes a poor response, whether due to factual inaccuracies, incompleteness, or inappropriate style. They provide contrast to positive examples and strengthen the evaluation framework's ability to discriminate between high and low-quality outputs.
+
+**Key Insights & Considerations**:
+
+*   **Quality over Quantity**: A smaller dataset of high-quality, carefully curated human responses is often more valuable than a large dataset of noisy or inconsistent ones.
+*   **Specificity and Completeness**: Ground truth answers should be as specific and complete as required by the user's intent and the context.
+*   **Factual Accuracy**: All reference answers must be factually correct and up-to-date.
+*   **Style and Tone**: The ground truth should reflect the desired style, tone, and persona of your RAG system's output.
+*   **Consistency with Retrieved Context (for RAG)**: When evaluating the generation component of a RAG system in isolation, the golden answer should ideally be based *only* on the information present in the "golden" retrieved context provided for that query. This helps differentiate between failures in retrieval versus failures in generation.
+*   **Annotation Effort**: Creating high-quality generation ground truth is labor-intensive. Plan for significant time and resources, especially if relying on human annotators. Clear instructions and calibration exercises for annotators are essential.
+*   **Diversity**: Ensure your dataset covers a wide range of query types, expected answer lengths, and complexities to thoroughly test the generation capabilities.
+
+Building a comprehensive and well-annotated golden dataset is an iterative process, but it's an invaluable investment for understanding and improving your RAG system's performance.
+
+## Building (Semi-)Synthetic Golden Datasets
+
+While manually curated "golden" datasets are the ideal, they can be time-consuming and expensive to create. (Semi)synthetic dataset generation offers a way to augment or bootstrap this process using LLMs. This involves using an LLM to generate queries, answers, or both, potentially based on your existing document corpus.
+
+**Pros**:
+
+*   **Scalability & Speed**: LLMs can generate large volumes of query-answer pairs much faster than human annotators.
+*   **Cost-Effectiveness**: Can be cheaper than extensive human annotation, especially for initial dataset creation.
+*   **Coverage**: Can help generate queries for a wider range of documents or topics in your corpus, potentially uncovering blind spots.
+*   **Bootstrapping**: Useful for creating an initial dataset when no or very little human-annotated data is available.
+
+**Cons**:
+
+*   **Quality Variation**: The quality of synthetic data can vary significantly. LLMs might generate:
+    *   **Unrealistic Queries**: Queries that don't reflect real user search intent or language.
+    *   **Hallucinated Answers**: Factually incorrect or nonsensical answers.
+    *   **Lack of Domain Knowledge**: LLMs might not have sufficient domain-specific knowledge or understanding of the nuances within your documents to create high-quality, relevant query-answer pairs.
+    *   **Limited Context Understanding**: LLMs might struggle to generate queries/answers that require deep contextual understanding spanning multiple documents or complex reasoning.
+*   **Bias Amplification**: If the LLM used for generation has biases, these can be reflected and amplified in the synthetic dataset.
+*   **Evaluation of the Generator**: The process itself requires careful evaluation – how do you ensure the synthetic data generator is good?
+
+**Tips for Creating (Semi-)Synthetic Datasets**:
+
+*   **Human-in-the-Loop / Supervision**:
+    *   **Highly Recommended**: Human review and refinement of synthetically generated data are crucial to ensure quality, relevance, and factual accuracy. Don't rely solely on fully synthetic generation without oversight.
+    *   **Few-Shot Prompting**: Provide the LLM with a few high-quality, human-curated examples (few-shot learning) to guide its generation process. This can significantly improve the relevance and style of the generated queries and answers, making them more similar to final user queries.
+*   **Leverage Powerful Models for Ground Truth Generation**:
+    *   Consider using a more powerful (and potentially more expensive) LLM or a more complex pipeline to generate ground truth data. This higher-quality synthetic data can then be used to evaluate your actual production RAG pipeline, which might use a more cost-effective model.
+*   **Contextual Grounding**:
+    *   When generating query-answer pairs, ensure the LLM is grounded in your actual documents. This can involve providing specific document chunks as context and instructing the LLM to generate questions and answers based *only* on that context.
+*   **Iterative Refinement**: Start with a small batch, review, refine your prompts or generation strategy, and then scale up.
+*   **Vary Generation Techniques**:
+    *   **Question Generation from Text**: Provide a document chunk and ask the LLM to generate relevant questions.
+    *   **Answer Generation from Question+Context**: Provide a (human or synthetic) question and a relevant document chunk, and ask the LLM to generate an answer.
+*   **Negative Examples**: Instruct the LLM to also generate plausible but incorrect answers or irrelevant questions to help build a more robust evaluation set.
+*   **Control for Complexity and Style**: Use prompts to guide the LLM on the desired complexity, type (e.g., factual, comparison, summary), and style of the generated queries and answers.
+*   **Filter and Validate**: Implement post-processing steps to filter out low-quality or irrelevant synthetic data. This could involve heuristics, similarity checks against existing data, or even using another LLM as a preliminary judge.
+
+Building a (semi)synthetic dataset is a powerful technique, but it requires careful planning, execution, and ongoing human oversight to ensure it genuinely contributes to improving your RAG system. 
+# Build a RAG
+
+This guide demonstrates how to build a complete RAG (Retrieval-Augmented Generation) system using datapizza-ai's pipeline architecture. We'll cover both the **ingestion pipeline** for processing and storing documents, and the **DagPipeline** for retrieval and response generation.
+
+## Overview
+
+A RAG system consists of two main phases:
+
+1. **Ingestion**: Process documents, split them into chunks, generate embeddings, and store in a vector database
+2. **Retrieval**: Query the vector database, retrieve relevant chunks, and generate responses
+
+datapizza-ai provides specialized pipeline components for each phase:
+
+- **IngestionPipeline**: Sequential processing for document ingestion
+- **DagPipeline**: Graph-based processing for complex retrieval workflows
+
+## Part 1: Document Ingestion Pipeline
+
+The ingestion pipeline processes raw documents and stores them in a vector database. Here's a complete example:
+
+### Basic Ingestion Setup
+
+```sh
+pip install datapizza-ai-parsers-docling
+```
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.core.vectorstore import VectorConfig
+from datapizza.embedders import ChunkEmbedder
+from datapizza.embedders.openai import OpenAIEmbedder
+from datapizza.modules.captioners import LLMCaptioner
+from datapizza.modules.parsers.docling import DoclingParser
+from datapizza.modules.splitters import NodeSplitter
+from datapizza.pipeline import IngestionPipeline
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+
+vectorstore = QdrantVectorstore(location=":memory:")
+vectorstore.create_collection(
+    "my_documents",
+    vector_config=[VectorConfig(name="embedding", dimensions=1536)]
+)
+
+embedder_client = OpenAIEmbedder(
+    api_key="YOUR_API_KEY",
+    model_name="text-embedding-3-small",
+)
+
+ingestion_pipeline = IngestionPipeline(
+    modules=[
+        DoclingParser(), # choose between Docling, Azure or TextParser to parse plain text
+
+        #LLMCaptioner(
+        #    client=OpenAIClient(api_key="YOUR_API_KEY"),
+        #), # This is optional, add it if you want to caption the media
+
+        NodeSplitter(max_char=1000),             # Split Nodes into Chunks
+        ChunkEmbedder(client=embedder_client),   # Add embeddings to Chunks
+    ],
+    vector_store=vectorstore,
+    collection_name="my_documents"
+)
+
+ingestion_pipeline.run("sample.pdf", metadata={"source": "user_upload"})
+
+res = vectorstore.search(
+    query_vector = [0.0] * 1536,
+    collection_name="my_documents",
+    k=2,
+)
+print(res)
+```
+
+
+### Configuration-Based Ingestion
+
+You can also define your pipeline using YAML configuration:
+
+```yaml
+constants:
+  EMBEDDING_MODEL: "text-embedding-3-small"
+  CHUNK_SIZE: 1000
+
+ingestion_pipeline:
+  clients:
+    openai_embedder:
+      provider: openai
+      model: "${EMBEDDING_MODEL}"
+      api_key: "${OPENAI_API_KEY}"
+
+  modules:
+    - name: parser
+      type: DoclingParser
+      module: datapizza.modules.parsers.docling
+    - name: splitter
+      type: NodeSplitter
+      module: datapizza.modules.splitters
+      params:
+        max_char: ${CHUNK_SIZE}
+    - name: embedder
+      type: ChunkEmbedder
+      module: datapizza.embedders
+      params:
+        client: openai_embedder
+
+  vector_store:
+    type: QdrantVectorstore
+    module: datapizza.vectorstores.qdrant
+    params:
+      host: "localhost"
+      port: 6333
+
+  collection_name: "my_documents"
+```
+
+Load and use the configuration:
+
+```python
+from datapizza.pipeline import IngestionPipeline
+
+# Make sure the collection exists before running the pipeline
+pipeline = IngestionPipeline().from_yaml("ingestion_pipeline.yaml")
+pipeline.run("sample.pdf")
+
+```
+
+## Part 2: Retrieval with DagPipeline
+
+The DagPipeline enables complex retrieval workflows with query rewriting, embedding, and response generation.
+
+### Basic Retrieval Setup
+
+```python
+from datapizza.clients.openai import OpenAIClient
+from datapizza.embedders.openai import OpenAIEmbedder
+from datapizza.modules.prompt import ChatPromptTemplate
+from datapizza.modules.rewriters import ToolRewriter
+from datapizza.pipeline import DagPipeline
+from datapizza.vectorstores.qdrant import QdrantVectorstore
+
+openai_client = OpenAIClient(
+    model="gpt-4o-mini",
+    api_key="YOUR_API_KEY"
+)
+
+query_rewriter = ToolRewriter(
+    client=openai_client,
+    system_prompt="Rewrite user queries to improve retrieval accuracy."
+)
+
+embedder = OpenAIEmbedder(
+    api_key="YOUR_API_KEY",
+    model_name="text-embedding-3-small"
+)
+
+# Use the same qdrant of ingestion (prefer host and port instead of location when possible)
+retriever = QdrantVectorstore(location=":memory:")
+retriever.create_collection(
+    "my_documents",
+    vector_config=[VectorConfig(name="embedding", dimensions=1536)]
+)
+
+prompt_template = ChatPromptTemplate(
+    user_prompt_template="User question: {{user_prompt}}\n:",
+    retrieval_prompt_template="Retrieved content:\n{% for chunk in chunks %}{{ chunk.text }}\n{% endfor %}"
+)
+
+dag_pipeline = DagPipeline()
+dag_pipeline.add_module("rewriter", query_rewriter)
+dag_pipeline.add_module("embedder", embedder)
+dag_pipeline.add_module("retriever", retriever)
+dag_pipeline.add_module("prompt", prompt_template)
+dag_pipeline.add_module("generator", openai_client)
+
+dag_pipeline.connect("rewriter", "embedder", target_key="text")
+dag_pipeline.connect("embedder", "retriever", target_key="query_vector")
+dag_pipeline.connect("retriever", "prompt", target_key="chunks")
+dag_pipeline.connect("prompt", "generator", target_key="memory")
+
+query = "tell me something about this document"
+result = dag_pipeline.run({
+    "rewriter": {"user_prompt": query},
+    "prompt": {"user_prompt": query},
+    "retriever": {"collection_name": "my_documents", "k": 3},
+    "generator":{"input": query}
+})
+
+print(f"Generated response: {result['generator']}")
+```
+# datapizza-ai
+
+**Build reliable Gen AI solutions without overhead** 
+
+`datapizza-ai` provides clear interfaces and predictable behavior for agents and RAG. End-to-end visibility and reliable orchestration keep engineers in control from PoC to scale
+
+## Installation
+
+Install the library using pip:
+
+```bash
+pip install datapizza-ai
+```
+
+## Key Features
+
+- **Integration with AI Providers**: Seamlessly connect with AI services like OpenAI and Google VertexAI.
+- **Complex workflows, minimal code.**: Design, automate, and scale powerful agent workflows without the overhead of boilerplate.
+- **Retrieval-Augmented Generation (RAG)**: Enhance AI responses with document retrieval.
+- **Faster delivery, easier onboarding for new engineers**: Rebuild a RAG + tools agent without multi-class plumbing; parity with simpler, typed interfaces.
+- **Up to 40% less debugging time**: Trace and log every LLM/tool call with inputs/outputs
+
+## Quick Start
+
+To get started with `datapizza-ai`, ensure you have Python `>=3.10.0,<3.13.0` installed.
+
+Here's a basic example demonstrating how to use agents in `datapizza-ai`:
+
+```python
+from datapizza.agents import Agent
+from datapizza.clients.openai import OpenAIClient
+from datapizza.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    return f"The weather in {city} is sunny"
+
+client = OpenAIClient(api_key="YOUR_API_KEY")
+agent = Agent(name="assistant", client=client, tools = [get_weather])
+
+response = agent.run("What is the weather in Rome?")
+# output: The weather in Rome is sunny
+```
+
