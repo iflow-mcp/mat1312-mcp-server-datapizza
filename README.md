@@ -35,7 +35,7 @@ The server consists of four main components:
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/datapizza-labs/datapizza-mcp-server.git
+git clone https://github.com/datapizza-labs/mcp_server_datapizza.git
 cd datapizza-mcp-server
 ```
 
