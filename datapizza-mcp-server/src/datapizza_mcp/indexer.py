@@ -14,57 +14,13 @@ from datapizza.embedders.openai.openai import OpenAIEmbedder
 from datapizza.pipeline.pipeline import IngestionPipeline
 from datapizza.core.vectorstore.vectorstore import VectorConfig
 
-class NodeSplitter:
-    def __init__(self, max_char: int = 1024):
-        self.max_char = max_char
-
-    def split(self, text: str) -> List['Chunk']:
-        # Semplice splitting per caratteri che restituisce Chunk
-        chunks = []
-        min_char = 50  # minimo hardcoded
-        overlap = 100  # overlap hardcoded
-        start = 0
-
-        # Safety check per evitare loop infiniti
-        max_iterations = len(text) // 50 + 10
-        iteration_count = 0
-
-        while start < len(text) and iteration_count < max_iterations:
-            iteration_count += 1
-
-            end = start + self.max_char
-            if end >= len(text):
-                end = len(text)
-            else:
-                # Cerca l'ultimo spazio prima del limite
-                space_pos = text.rfind(' ', start, end)
-                if space_pos > start:
-                    end = space_pos
-
-            chunk = text[start:end].strip()
-            if len(chunk) >= min_char:
-                chunks.append(Chunk(id=str(uuid.uuid4()), text=chunk))
-
-            # Calcola nuovo start evitando loop infiniti
-            new_start = end - overlap if overlap > 0 and end > overlap else end
-
-            # Se new_start non avanza, forza l'avanzamento
-            if new_start <= start:
-                new_start = start + max(1, self.max_char // 2)
-
-            start = new_start
-
-            # Se siamo alla fine del testo, esci
-            if start >= len(text):
-                break
-
-        return chunks
-
-# Import delle classi datapizza
+# Import datapizza components
+from datapizza.modules.splitters import RecursiveSplitter
+from datapizza.modules.parsers import TextParser
 from datapizza.vectorstores.qdrant import QdrantVectorstore
 from datapizza.type import Chunk
 
-# Document e Node - classi locali per il processing
+# Document and Node - local classes for document processing
 
 class Document:
     def __init__(self, content: str, metadata: Dict[str, Any] = None):
@@ -75,6 +31,19 @@ class Node:
     def __init__(self, content: str, metadata: Dict[str, Any] = None):
         self.content = content
         self.metadata = metadata or {}
+
+# Custom FileReader component for IngestionPipeline
+class FileReader:
+    """Custom component to read file content for IngestionPipeline."""
+
+    def __call__(self, file_path: str) -> str:
+        """Read file content from path."""
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                return f.read()
+        except Exception as e:
+            logger.error(f"Error reading file {file_path}: {e}")
+            raise
 
 from .config import config
 
@@ -267,8 +236,6 @@ class DocumentationIndexer:
         """Initialize the indexer with configuration."""
         self.config = config
         self.vector_store: Optional[QdrantVectorstore] = None
-        self.embedder: Optional[ChunkEmbedder] = None
-        self.splitter: Optional[NodeSplitter] = None
         self.pipeline: Optional[IngestionPipeline] = None
 
     def _setup_components(self) -> None:
@@ -279,13 +246,10 @@ class DocumentationIndexer:
             model_name=self.config.embedding_model
         )
 
-        # Create chunk embedder
+        # Create individual components for manual processing
+        self.parser = TextParser()
+        self.splitter = RecursiveSplitter(max_char=self.config.chunk_size, overlap=self.config.chunk_overlap)
         self.embedder = ChunkEmbedder(client=openai_embedder)
-
-        # Create splitter
-        self.splitter = NodeSplitter(
-            max_char=self.config.chunk_size
-        )
 
         # Create vector store
         vector_config = VectorConfig(
@@ -315,11 +279,13 @@ class DocumentationIndexer:
             vector_config=[vector_config]
         )
 
-        # Create ingestion pipeline
+        # Create comprehensive IngestionPipeline with file reading capability
         self.pipeline = IngestionPipeline(
             modules=[
-                self.splitter,
-                self.embedder,
+                FileReader(),                                   # file_path → content
+                TextParser(),                                   # content → Node
+                RecursiveSplitter(max_char=self.config.chunk_size, overlap=self.config.chunk_overlap), # Node → Chunks
+                ChunkEmbedder(client=openai_embedder)           # Chunks + embeddings
             ],
             vector_store=self.vector_store,
             collection_name=self.config.collection_name
@@ -366,74 +332,57 @@ class DocumentationIndexer:
 
             logger.info(f"Fetched {len(documents)} documents")
 
-            # Process documents manually per ora
-            logger.info("Processing documents manually...")
-            all_nodes = []
+            # Process documents using IngestionPipeline with temporary files
+            logger.info("Processing documents using IngestionPipeline with FileReader...")
+
+            if not self.pipeline:
+                logger.error("IngestionPipeline not initialized")
+                return False
+
+            import tempfile
+            import os
 
             for i, document in enumerate(documents):
                 logger.info(f"Processing document {i+1}/{len(documents)}: {document.metadata.get('filename', 'Unknown')}")
+                logger.info(f"Document content length: {len(document.content)} characters")
 
-                # Split document into chunks
-                if self.splitter:
-                    logger.info(f"Using splitter: {type(self.splitter)}")
-                    logger.info(f"Document content length: {len(document.content)} characters")
+                try:
+                    # Create temporary file for IngestionPipeline.run()
+                    filename = document.metadata.get('filename', f'document_{i+1}')
+                    # Determine file extension based on content or filename
+                    if filename.endswith(('.md', '.txt', '.rst')):
+                        suffix = os.path.splitext(filename)[1]
+                    else:
+                        suffix = '.md'  # Default to markdown
 
-                    # Use our split method
-                    try:
-                        chunks = self.splitter.split(document.content)
-                        logger.info(f"Split document into {len(chunks)} chunks using custom splitter")
+                    with tempfile.NamedTemporaryFile(mode='w', delete=False, suffix=suffix, encoding='utf-8') as temp_file:
+                        temp_file.write(document.content)
+                        temp_file_path = temp_file.name
 
-                        # Process chunks (our splitter returns Chunk objects)
-                        for j, chunk in enumerate(chunks):
-                            logger.debug(f"Processing chunk {j+1}/{len(chunks)}")
-                            # Update metadata with document metadata
-                            chunk.metadata.update(document.metadata)
-                            all_nodes.append(chunk)
-
-                    except Exception as e:
-                        logger.error(f"Error in splitting document {document.metadata.get('filename', 'Unknown')}: {e}")
-                        import traceback
-                        logger.error(traceback.format_exc())
-                        # Fallback: use document as-is
-                        all_nodes.append(Chunk(text=document.content, metadata=document.metadata))
-                else:
-                    # Use document as-is
-                    logger.info("No splitter available, using document as-is")
-                    all_nodes.append(Chunk(text=document.content, metadata=document.metadata))
-
-            logger.info(f"Created {len(all_nodes)} chunks")
-
-            # Generate embeddings and store
-            if self.embedder and self.vector_store:
-                logger.info(f"Starting embedding generation for {len(all_nodes)} chunks...")
-                for i, node in enumerate(all_nodes):
-                    if i % 5 == 0:
-                        logger.info(f"Processing chunk {i+1}/{len(all_nodes)}")
+                    logger.debug(f"Created temporary file: {temp_file_path}")
 
                     try:
-                        # Generate embedding
-                        logger.debug(f"Generating embedding for chunk {i+1}")
-                        embedded_nodes = self.embedder.embed([node])
-                        embedding = embedded_nodes[0].embeddings[0] if embedded_nodes[0].embeddings else None
-                        if embedding is None:
-                            raise ValueError(f"No embedding generated for chunk {i+1}")
-                        logger.debug(f"Generated embedding with {len(embedding.vector)} dimensions")
+                        # IngestionPipeline now handles: FileReader → TextParser → RecursiveSplitter → ChunkEmbedder → VectorStore
+                        result = self.pipeline.run(file_path=temp_file_path, metadata=document.metadata)
+                        logger.info(f"Successfully processed document {i+1}")
+                        if result:
+                            logger.debug(f"Pipeline processed {len(result)} chunks")
 
-                        # Store in vector database
-                        logger.debug(f"Storing chunk {i+1} in vector database")
-                        self.vector_store.add(node, collection_name=self.config.collection_name)
-                        logger.debug(f"Successfully stored chunk {i+1}")
+                    finally:
+                        # Clean up temporary file
+                        try:
+                            os.unlink(temp_file_path)
+                            logger.debug(f"Cleaned up temporary file: {temp_file_path}")
+                        except Exception as cleanup_error:
+                            logger.warning(f"Could not clean up temporary file {temp_file_path}: {cleanup_error}")
 
-                    except Exception as e:
-                        logger.error(f"Error processing chunk {i+1}: {e}")
-                        import traceback
-                        logger.error(traceback.format_exc())
+                except Exception as e:
+                    logger.error(f"Error processing document {document.metadata.get('filename', 'Unknown')}: {e}")
+                    import traceback
+                    logger.error(traceback.format_exc())
 
-                logger.info("Indexing completed successfully")
-                return True
-            else:
-                logger.error("Embedder or vector store not initialized")
-                return False
+            logger.info("Indexing completed successfully")
+            return True
 
         except Exception as e:
             logger.error(f"Error during indexing: {str(e)}")

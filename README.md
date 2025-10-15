@@ -1,293 +1,232 @@
-# DataPizza MCP Server
+# DataPizza MCP Server 🍕
 
-A Model Context Protocol (MCP) server that provides intelligent access to [datapizza-ai](https://github.com/datapizza-labs/datapizza-ai) documentation through Retrieval-Augmented Generation (RAG). This server enables Claude Code to write accurate code using the datapizza-ai framework by providing contextual documentation and examples.
+A Model Context Protocol (MCP) server that provides intelligent access to datapizza-ai documentation through vector similarity search and retrieval-augmented generation.
 
 ## Overview
 
-The DataPizza MCP Server automatically indexes datapizza-ai documentation and provides semantic search capabilities through a standardized MCP interface. It processes documentation from GitHub repositories, generates embeddings using OpenAI models, and stores them in Qdrant vector database for efficient retrieval.
+This MCP server enables AI assistants and applications to query the comprehensive datapizza-ai documentation using natural language queries. It indexes documentation from the datapizza-ai repository and provides contextual, relevant responses through a RAG (Retrieval-Augmented Generation) pipeline.
 
-### Key Features
+## Features
 
-- **Intelligent Documentation Search**: Semantic search across complete datapizza-ai documentation
-- **Categorized Results**: Automatically categorizes responses into documentation, examples, and quick-start guides
-- **Code Examples**: Provides syntax-highlighted code examples with contextual explanations
-- **Automatic Indexing**: Downloads and processes documentation from GitHub repositories
-- **Claude Code Integration**: Seamless integration with Claude Code for AI-assisted development
-- **Flexible Configuration**: Environment-based configuration with sensible defaults
+- **Intelligent Documentation Search**: Natural language queries across datapizza-ai documentation
+- **Vector-Based Retrieval**: Uses OpenAI embeddings and Qdrant vector database for semantic search
+- **MCP Protocol Compliance**: Standard Model Context Protocol implementation for broad compatibility
+- **Automatic Indexing**: Downloads and indexes documentation from GitHub automatically
+- **Cloud-Ready**: Supports Qdrant Cloud for scalable vector storage
+- **Configurable**: Environment-based configuration for flexible deployment
+
+## Architecture
+
+The server consists of four main components:
+
+- **MCP Server**: FastMCP-based server exposing the `query_datapizza` tool
+- **Indexer**: Downloads and processes datapizza-ai documentation into searchable chunks
+- **Retriever**: RAG engine for semantic search and response generation
+- **Configuration**: Environment-based settings management with validation
 
 ## Prerequisites
 
 - Python 3.10 or higher
-- OpenAI API key for embeddings generation
-- Qdrant Cloud instance (or local Qdrant server)
-- Optional: GitHub token for improved API rate limits
+- OpenAI API key
+- Qdrant Cloud account and API key
+- Internet connection for documentation indexing
 
 ## Installation
 
-### 1. Environment Setup
-
+1. Clone the repository:
 ```bash
-# Clone the repository
-git clone https://github.com/mat1312/mcp-server-datapizza.git
+git clone https://github.com/datapizza-labs/datapizza-mcp-server.git
 cd datapizza-mcp-server
-
-# Create virtual environment
-uv venv
-source .venv/bin/activate  # Linux/macOS
-# .venv\Scripts\activate    # Windows
-
-# Install the package
-uv pip install -e .
 ```
 
-### 2. Configuration
+2. Navigate to the package directory:
+```bash
+cd datapizza-mcp-server
+```
 
-Create a `.env` file in the project root:
+3. Install the package with development dependencies:
+```bash
+pip install -e ".[dev]"
+```
+
+## Configuration
+
+Create a `.env` file in the `datapizza-mcp-server` directory with the following variables:
 
 ```env
-# Required
-OPENAI_API_KEY=sk-your-openai-api-key-here
-QDRANT_URL=https://your-qdrant-cluster.qdrant.io
-QDRANT_API_KEY=your-qdrant-api-key
+# Required Configuration
+OPENAI_API_KEY=your_openai_api_key_here
+QDRANT_URL=your_qdrant_cloud_url
+QDRANT_API_KEY=your_qdrant_api_key
 
-# Optional
-GITHUB_TOKEN=ghp_your-github-token-here
-COLLECTION_NAME=datapizza_docs
+# Optional Configuration
 EMBEDDING_MODEL=text-embedding-3-small
-CHUNK_SIZE=1024
+EMBEDDING_DIMENSIONS=1536
+COLLECTION_NAME=datapizza_docs
 MAX_RESULTS=5
+CHUNK_SIZE=1024
+CHUNK_OVERLAP=200
+LOG_LEVEL=INFO
 ```
 
-### 3. Documentation Indexing
+### Required Environment Variables
 
-Before using the server, index the documentation:
+| Variable | Description |
+|----------|-------------|
+| `OPENAI_API_KEY` | OpenAI API key for generating embeddings |
+| `QDRANT_URL` | Qdrant Cloud instance URL |
+| `QDRANT_API_KEY` | Qdrant Cloud API key |
+
+### Optional Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `EMBEDDING_MODEL` | `text-embedding-3-small` | OpenAI embedding model |
+| `EMBEDDING_DIMENSIONS` | `1536` | Embedding vector dimensions |
+| `COLLECTION_NAME` | `datapizza_docs` | Qdrant collection name |
+| `MAX_RESULTS` | `5` | Maximum search results returned |
+| `CHUNK_SIZE` | `1024` | Document chunk size for indexing |
+| `CHUNK_OVERLAP` | `200` | Overlap between document chunks |
+| `LOG_LEVEL` | `INFO` | Logging level (DEBUG, INFO, WARNING, ERROR) |
+
+## Usage
+
+### 1. Index Documentation
+
+Before using the server, index the datapizza-ai documentation:
 
 ```bash
-# Initial indexing
 python -m datapizza_mcp.indexer
+```
 
-# Force re-indexing (updates documentation)
+To force re-indexing (clears existing data):
+```bash
 python -m datapizza_mcp.indexer --force
 ```
 
-### 4. Server Testing
-
-Test the server locally:
+### 2. Start the MCP Server
 
 ```bash
 python -m datapizza_mcp.server
 ```
 
-## Claude Code Integration
-
-Add the following configuration to your Claude Code settings file (`claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "datapizza-docs": {
-      "command": "uv",
-      "args": ["run", "python", "-m", "datapizza_mcp.server"],
-      "cwd": "/path/to/datapizza-mcp-server",
-      "env": {
-        "OPENAI_API_KEY": "sk-your-openai-api-key-here",
-        "QDRANT_URL": "https://your-qdrant-cluster.qdrant.io",
-        "QDRANT_API_KEY": "your-qdrant-api-key"
-      }
-    }
-  }
-}
+Or use the provided Windows batch script:
+```bash
+../run_datapizza.bat
 ```
 
-**Configuration file locations:**
-- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows**: `%APPDATA%/Claude/claude_desktop_config.json`
-- **Linux**: `~/.config/Claude/claude_desktop_config.json`
+### 3. Query the Documentation
 
-## Usage
+The server exposes a `query_datapizza` tool that can be called by MCP clients:
 
-### Available Tools
-
-#### `query_datapizza`
-Search the datapizza-ai documentation with intelligent categorization and formatting.
-
-```typescript
-query_datapizza(
-  query: string,        // "how to create an agent with OpenAI"
-  max_results?: number  // 5 (default)
-)
+```python
+# Example query
+result = await client.call_tool("query_datapizza", {
+    "query": "come creare un agente con OpenAI",
+    "max_results": 5
+})
 ```
 
-**Example queries:**
-- "how to create an agent with OpenAI"
-- "RAG pipeline examples"
-- "vector store configuration"
-- "custom tools for agents"
-- "embedding best practices"
+## MCP Tools and Resources
 
-### Available Resources
+### Tools
 
-#### `datapizza://status`
-Provides system status and statistics about the indexed documentation.
+- **`query_datapizza`**: Search datapizza-ai documentation
+  - `query` (string): Natural language search query
+  - `max_results` (int, optional): Maximum number of results (default: 5)
 
-#### `datapizza://quickstart`
-Quick start guide for datapizza-ai framework.
+### Resources
 
-#### `datapizza://github`
-Repository information and links.
-
-## Architecture
-
-### Core Components
-
-- **Indexer** (`indexer.py`): Downloads documentation from GitHub, processes and chunks documents, generates embeddings, and stores in Qdrant vector database
-- **Retriever** (`retriever.py`): Performs semantic search queries, categorizes results by type, and formats responses with proper markdown
-- **Server** (`server.py`): FastMCP server that exposes tools and resources for Claude Code integration
-- **Config** (`config.py`): Environment-based configuration management with validation
-
-### Data Processing Pipeline
-
-1. **Document Fetching**: Retrieves documentation from GitHub API or local files
-2. **Text Chunking**: Splits documents into overlapping chunks (default: 1024 characters, 100 overlap)
-3. **Embedding Generation**: Creates vector embeddings using OpenAI's text-embedding-3-small model
-4. **Vector Storage**: Stores embeddings in Qdrant with metadata for categorization
-5. **Query Processing**: Embeds user queries and performs similarity search
-6. **Response Formatting**: Categorizes and formats results with markdown syntax highlighting
+- **`datapizza://status`**: System status and configuration information
 
 ## Development
 
-### Development Setup
+### Code Quality Tools
 
 ```bash
-# Install development dependencies
-uv pip install -e ".[dev]"
-```
+# Format code
+black src/
 
-### Testing
-
-```bash
-# Run tests
-pytest
-
-# Run with coverage
-pytest --cov=datapizza_mcp
+# Lint code
+ruff check src/
+ruff check src/ --fix  # Auto-fix issues
 
 # Type checking
-mypy src/datapizza_mcp
+mypy src/
 
-# Code linting
-ruff check src/datapizza_mcp
-
-# Code formatting
-black src/datapizza_mcp
+# Run tests
+pytest
 ```
 
 ### Project Structure
 
 ```
 datapizza-mcp-server/
-├── pyproject.toml              # Project configuration and dependencies
-├── README.md                   # Project documentation
-├── CLAUDE.md                   # Claude Code integration guide
-├── .env                        # Environment configuration (not in git)
-├── data/
-│   ├── raw/                   # Downloaded documentation (gitignored)
-│   └── vector_store/          # Local Qdrant data (gitignored)
-└── src/
-    └── datapizza_mcp/
-        ├── __init__.py        # Package initialization
-        ├── server.py          # MCP server implementation
-        ├── config.py          # Configuration management
-        ├── indexer.py         # Documentation indexing
-        └── retriever.py       # RAG query processing
+├── src/datapizza_mcp/
+│   ├── __init__.py          # Package exports
+│   ├── config.py            # Configuration management
+│   ├── server.py            # MCP server implementation
+│   ├── indexer.py           # Documentation indexing
+│   └── retriever.py         # RAG retrieval engine
+├── pyproject.toml           # Package configuration
+├── .env                     # Environment variables
+└── README.md               # This file
 ```
 
-## Configuration Reference
+## Dependencies
 
-### Environment Variables
+### Core Dependencies
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `OPENAI_API_KEY` | *Required* | OpenAI API key for embeddings |
-| `QDRANT_URL` | *Required* | Qdrant server URL |
-| `QDRANT_API_KEY` | *Required* | Qdrant API key |
-| `GITHUB_TOKEN` | *Optional* | GitHub token for API rate limits |
-| `COLLECTION_NAME` | `datapizza_docs` | Qdrant collection name |
-| `EMBEDDING_MODEL` | `text-embedding-3-small` | OpenAI embedding model |
-| `EMBEDDING_DIMENSIONS` | `1536` | Embedding vector dimensions |
-| `CHUNK_SIZE` | `1024` | Document chunk size in characters |
-| `CHUNK_OVERLAP` | `200` | Overlap between chunks |
-| `MAX_RESULTS` | `5` | Maximum search results |
-| `LOG_LEVEL` | `INFO` | Logging level |
+- **mcp**: Model Context Protocol framework
+- **datapizza-ai-core**: Core datapizza-ai functionality
+- **datapizza-ai-embedders-openai**: OpenAI embedding integration
+- **datapizza-ai-vectorstores-qdrant**: Qdrant vector store integration
+- **openai**: OpenAI API client
+- **qdrant-client**: Qdrant database client
+- **requests**: HTTP client for GitHub API
+- **python-dotenv**: Environment variable management
 
-### Performance Tuning
+### Development Dependencies
 
-**For large datasets:**
-```env
-CHUNK_SIZE=512
-CHUNK_OVERLAP=100
-MAX_RESULTS=3
-```
-
-**For detailed searches:**
-```env
-CHUNK_SIZE=1536
-CHUNK_OVERLAP=300
-MAX_RESULTS=10
-```
+- **pytest**: Testing framework
+- **black**: Code formatter
+- **ruff**: Linter and code style checker
+- **mypy**: Static type checker
 
 ## Troubleshooting
 
 ### Common Issues
 
-**Documentation not indexed:**
-```bash
-python -m datapizza_mcp.indexer --force
-```
+1. **Authentication Errors**
+   - Verify `OPENAI_API_KEY` is set correctly
+   - Check Qdrant Cloud credentials (`QDRANT_URL` and `QDRANT_API_KEY`)
 
-**Missing API keys:**
-```bash
-# Verify environment configuration
-cat .env | grep -E "(OPENAI_API_KEY|QDRANT_URL|QDRANT_API_KEY)"
-```
+2. **Empty Search Results**
+   - Ensure documentation is indexed: `python -m datapizza_mcp.indexer`
+   - Check system status: query the `datapizza://status` resource
 
-**Vector store access issues:**
-```bash
-# Check Qdrant connectivity
-python -c "from datapizza_mcp.config import config; config.validate()"
-```
+3. **Connection Issues**
+   - Verify internet connectivity for GitHub and Qdrant Cloud access
+   - Check firewall settings for outbound HTTPS connections
 
-**GitHub API rate limits:**
-- Add `GITHUB_TOKEN` to your `.env` file
-- Rate limits reset every hour
+### Debugging
 
-### Debug Mode
-
-```bash
-# Enable detailed logging
-LOG_LEVEL=DEBUG python -m datapizza_mcp.server
-
-# Debug indexing process
-python -m datapizza_mcp.indexer --debug
-```
+Enable debug logging by setting `LOG_LEVEL=DEBUG` in your `.env` file.
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Run tests and linting
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
+2. Create a feature branch
+3. Make your changes following the code style guidelines
+4. Run the full test suite and code quality checks
+5. Submit a pull request
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the LICENSE file for details.
 
-## Related Projects
+## Support
 
-- [datapizza-ai](https://github.com/datapizza-labs/datapizza-ai) - The main datapizza framework 🍕
-- [Model Context Protocol](https://modelcontextprotocol.io/) - MCP specification
-- [Claude Code](https://claude.com/claude-code) - AI-powered code editor
-- [FastMCP](https://github.com/jlowin/fastmcp) - MCP server framework
+For issues and questions:
+- GitHub Issues: [datapizza-mcp-server/issues](https://github.com/datapizza-labs/datapizza-mcp-server/issues)
+- DataPizza AI Documentation: [datapizza-ai](https://github.com/datapizza-labs/datapizza-ai)

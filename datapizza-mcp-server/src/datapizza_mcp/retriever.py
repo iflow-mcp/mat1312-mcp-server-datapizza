@@ -95,22 +95,23 @@ class DocumentationRetriever:
             raise RuntimeError("Vector store not initialized")
 
         try:
-            # Usa il client Qdrant diretto per search
-            search_results = self.vector_store.client.search(
+            # Use datapizza QdrantVectorstore interface
+            chunks = self.vector_store.search(
                 collection_name=self.config.collection_name,
                 query_vector=query_embedding,
-                limit=k
+                k=k
             )
 
-            # Converte i risultati in formato atteso
+            # Convert Chunks to Node tuples for compatibility with existing code
             results = []
-            for result in search_results:
-                # Crea Node dal payload
+            for chunk in chunks:
+                # Create Node from Chunk for backward compatibility
                 node = Node(
-                    content=result.payload.get('text', ''),
-                    metadata=result.payload
+                    content=chunk.text,
+                    metadata=chunk.metadata
                 )
-                results.append((node, result.score))
+                # Note: Score not available in datapizza search interface, using 1.0 as default
+                results.append((node, 1.0))
 
             return results
         except Exception as e:

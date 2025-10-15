@@ -25,7 +25,7 @@ app = FastMCP(config.mcp_server_name)
 
 
 @app.tool()
-async def query_datapizza(query: str, max_results: int = 5) -> str:
+async def query_datapizza(query: str, max_results: int = config.max_results) -> str:
     """
     Cerca nella documentazione di datapizza-ai.
 
