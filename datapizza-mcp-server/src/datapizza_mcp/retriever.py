@@ -1,14 +1,15 @@
 """RAG retriever for querying datapizza-ai documentation."""
 
 import logging
+import urllib.parse
 from typing import List, Dict, Any, Optional, Tuple
-# Aggiornati import basati sulla struttura reale dei moduli datapizza-ai
-from datapizza.embedders.openai.openai import OpenAIEmbedder
-from datapizza.core.vectorstore.vectorstore import VectorConfig
 
-# Import delle classi datapizza
-from datapizza.vectorstores.qdrant import QdrantVectorstore
+from openai import OpenAI
+
+from datapizza.core.vectorstore.vectorstore import VectorConfig
+from datapizza.embedders.openai.openai import OpenAIEmbedder
 from datapizza.type.type import Node
+from datapizza.vectorstores.qdrant import QdrantVectorstore
 
 from .config import config
 
@@ -50,7 +51,6 @@ class DocumentationRetriever:
                 raise ValueError("QDRANT_URL e QDRANT_API_KEY devono essere configurati")
 
             # Parse URL per estrarre host e porta se necessario
-            import urllib.parse
             parsed_url = urllib.parse.urlparse(self.config.qdrant_url)
 
             self.vector_store = QdrantVectorstore(
@@ -74,7 +74,6 @@ class DocumentationRetriever:
 
         try:
             # Usa il client OpenAI diretto per generare embedding
-            from openai import OpenAI
             openai_client = OpenAI(api_key=self.config.openai_api_key)
             response = openai_client.embeddings.create(
                 input=query,

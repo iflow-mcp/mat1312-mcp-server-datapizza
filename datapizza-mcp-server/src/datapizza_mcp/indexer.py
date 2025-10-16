@@ -1,38 +1,45 @@
 """Documentation indexer for datapizza-ai repository."""
 
 import asyncio
+import base64
 import logging
+import os
 import re
+import sys
+import tempfile
+import traceback
+import urllib.parse
 import uuid
 from pathlib import Path
 from typing import Dict, List, Optional, Any
+
 import aiohttp
 import requests
 
+from datapizza.core.vectorstore.vectorstore import VectorConfig
 from datapizza.embedders.embedders import ChunkEmbedder
 from datapizza.embedders.openai.openai import OpenAIEmbedder
-from datapizza.pipeline.pipeline import IngestionPipeline
-from datapizza.core.vectorstore.vectorstore import VectorConfig
-
-# Import datapizza components
-from datapizza.modules.splitters import RecursiveSplitter
 from datapizza.modules.parsers import TextParser
-from datapizza.vectorstores.qdrant import QdrantVectorstore
+from datapizza.modules.splitters import RecursiveSplitter
+from datapizza.pipeline.pipeline import IngestionPipeline
 from datapizza.type import Chunk
+from datapizza.vectorstores.qdrant import QdrantVectorstore
 
-# Document and Node - local classes for document processing
+from .config import config
+
 
 class Document:
     def __init__(self, content: str, metadata: Dict[str, Any] = None):
         self.content = content
         self.metadata = metadata or {}
 
+
 class Node:
     def __init__(self, content: str, metadata: Dict[str, Any] = None):
         self.content = content
         self.metadata = metadata or {}
 
-# Custom FileReader component for IngestionPipeline
+
 class FileReader:
     """Custom component to read file content for IngestionPipeline."""
 
@@ -44,8 +51,6 @@ class FileReader:
         except Exception as e:
             logger.error(f"Error reading file {file_path}: {e}")
             raise
-
-from .config import config
 
 
 logger = logging.getLogger(__name__)
@@ -122,7 +127,6 @@ class GitHubDocumentationFetcher:
                     if response.status == 200:
                         data = await response.json()
                         if data.get("encoding") == "base64":
-                            import base64
                             content = base64.b64decode(data["content"]).decode("utf-8")
                             return content
                         else:
@@ -263,7 +267,6 @@ class DocumentationIndexer:
             raise ValueError("QDRANT_URL e QDRANT_API_KEY devono essere configurati")
 
         # Parse URL per estrarre host e porta se necessario
-        import urllib.parse
         parsed_url = urllib.parse.urlparse(self.config.qdrant_url)
 
         self.vector_store = QdrantVectorstore(
@@ -339,9 +342,6 @@ class DocumentationIndexer:
                 logger.error("IngestionPipeline not initialized")
                 return False
 
-            import tempfile
-            import os
-
             for i, document in enumerate(documents):
                 logger.info(f"Processing document {i+1}/{len(documents)}: {document.metadata.get('filename', 'Unknown')}")
                 logger.info(f"Document content length: {len(document.content)} characters")
@@ -378,7 +378,6 @@ class DocumentationIndexer:
 
                 except Exception as e:
                     logger.error(f"Error processing document {document.metadata.get('filename', 'Unknown')}: {e}")
-                    import traceback
                     logger.error(traceback.format_exc())
 
             logger.info("Indexing completed successfully")
@@ -407,7 +406,6 @@ class DocumentationIndexer:
 async def main() -> None:
     """Main function for running the indexer."""
     # Enable debug logging for troubleshooting
-    import sys
     debug_mode = "--debug" in sys.argv or "-d" in sys.argv
     log_level = logging.DEBUG if debug_mode else getattr(logging, config.log_level.upper())
     logging.basicConfig(level=log_level, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -422,7 +420,6 @@ async def main() -> None:
     indexer = DocumentationIndexer()
 
     # Check for force reindex flag
-    import sys
     force_reindex = "--force" in sys.argv or "-f" in sys.argv
 
     success = await indexer.index_documentation(force_reindex=force_reindex)
