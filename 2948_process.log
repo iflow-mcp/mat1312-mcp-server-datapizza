@@ -1,0 +1,31 @@
+2026-02-04 04:04:05,946 - INFO - 🚀 启动MCP服务器: /app/auto-mcp-upload/.venv/bin/python -m datapizza_mcp.server_test
+2026-02-04 04:04:07,955 - INFO - ✅ MCP服务器启动成功
+2026-02-04 04:04:07,956 - INFO - 📤 发送请求: initialize
+2026-02-04 04:04:07,961 - INFO - 📥 收到响应: 1
+2026-02-04 04:04:07,961 - INFO - ✅ 初始化成功
+2026-02-04 04:04:07,961 - INFO - 📤 发送请求: tools/list
+2026-02-04 04:04:07,964 - INFO - 📥 收到响应: 2
+2026-02-04 04:04:07,964 - INFO - 🛠️  成功获取到 1 个工具:
+2026-02-04 04:04:07,964 - INFO -    1. query_datapizza
+2026-02-04 04:04:07,964 - INFO -       描述: 
+    Cerca nella documentazione di datapizza-ai.
+
+    Questo tool permette di cercare informazioni nella documentazione completa
+    di datapizza-ai, inclusi README, esempi di codice e guide.
+
+    Args:
+        query: La domanda o ricerca (es. "come creare un agente con OpenAI")
+        max_results: Numero massimo di risultati da restituire (default: 5)
+
+    Returns:
+        Documentazione formattata con esempi di codice rilevanti
+    
+2026-02-04 04:04:07,964 - INFO -       参数: ['query', 'max_results']
+2026-02-04 04:04:07,964 - INFO - 
+2026-02-04 04:04:07,964 - INFO - 🎉 所有测试通过！
+2026-02-04 04:04:07,970 - INFO - 🧹 服务器进程已清理
+
+🔄 开始测试...
+
+✅ 测试成功！MCP服务器可以正常调用list_tools
+[2026-02-04 04:04:10] [SUCCESS] 步骤3-本地测试完成: 使用server_test模块测试通过

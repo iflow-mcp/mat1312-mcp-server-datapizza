@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "datapizza-mcp-server"
+name = "iflow-mcp_mat1312_datapizza-mcp-server"
 version = "0.1.0"
 description = "MCP server for datapizza-ai documentation and examples"
 readme = "README.md"
@@ -54,6 +54,7 @@ Repository = "https://github.com/datapizza-labs/datapizza-mcp-server"
 Issues = "https://github.com/datapizza-labs/datapizza-mcp-server/issues"
 
 [project.scripts]
+datapizza-mcp-test = "datapizza_mcp.server_test:main"
 datapizza-mcp-server = "datapizza_mcp.server:main"
 datapizza-mcp-indexer = "datapizza_mcp.indexer:main"
 
